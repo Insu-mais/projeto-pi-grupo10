@@ -1,6 +1,5 @@
-.DS_Store
-node_modules/
-.env
-*.log
-.vscode/
-.idea/
+# A linha abaixo determina que o diretório node_modules não será enviado ao repositório remoto
+node_modules
+package-lock.json
+
+.github

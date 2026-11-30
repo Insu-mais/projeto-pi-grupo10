@@ -1,28 +1,32 @@
-var database = require("../database/config")
-
-function autenticar(email, senha) {
-    console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function entrar(): ", email, senha)
-    var instrucaoSql = `
-        SELECT id, nome, email FROM usuario WHERE email = '${email}' AND senha = '${senha}';
-    `;
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql);
+var database = require("../database/config");
+var crypto = require("crypto");
+var scrypt = require("util").promisify(crypto.scrypt);
+async function gerarHash(senha) {
+    var salt = crypto.randomBytes(16).toString("hex");
+    var hash = await scrypt(senha, salt, 64);
+    return `scrypt:${salt}:${hash.toString("hex")}`;
 }
-
-// Coloque os mesmos parâmetros aqui. Vá para a var instrucaoSql
-function cadastrar(nome, email, senha) {
-    console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function cadastrar():", nome, email, senha);
-    
-    // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
-    //  e na ordem de inserção dos dados.
-    var instrucaoSql = `
-        INSERT INTO usuario (nome, email, senha) VALUES ('${nome}', '${email}', '${senha}');
-    `;
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
-    return database.executar(instrucaoSql);
+async function autenticar(email, senha) {
+    var linhas = await database.executar("SELECT u.id, u.email, u.senha, u.fk_cliente, c.razaoSocial AS nome FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ?", [email]);
+    if (!linhas.length) return [];
+    var usuario = linhas[0];
+    var partes = usuario.senha.split(":");
+    if (partes.length !== 3 || partes[0] !== "scrypt" || !/^[a-f0-9]{128}$/.test(partes[2])) return [];
+    var hash = await scrypt(senha, partes[1], 64);
+    if (!crypto.timingSafeEqual(hash, Buffer.from(partes[2], "hex"))) return [];
+    delete usuario.senha;
+    return [usuario];
 }
-
-module.exports = {
-    autenticar,
-    cadastrar
-};
+async function cadastrar(nome, cnpj, email, senha) {
+    var hash = await gerarHash(senha);
+    var conexao = await database.pool.getConnection();
+    try {
+        await conexao.beginTransaction();
+        var [cliente] = await conexao.execute("INSERT INTO cliente (razaoSocial, cnpj) VALUES (?, ?)", [nome, cnpj]);
+        var [usuario] = await conexao.execute("INSERT INTO usuario (fk_cliente, email, senha) VALUES (?, ?, ?)", [cliente.insertId, email, hash]);
+        await conexao.commit();
+        return { id: usuario.insertId };
+    } catch (erro) { await conexao.rollback(); throw erro; }
+    finally { conexao.release(); }
+}
+module.exports = { autenticar, cadastrar, gerarHash };

@@ -1,82 +1,22 @@
 var usuarioModel = require("../models/usuarioModel");
-
-function autenticar(req, res) {
-    var email = req.body.emailServer;
-    var senha = req.body.senhaServer;
-
-    if (email == undefined) {
-        res.status(400).send("Seu email está undefined!");
-    } else if (senha == undefined) {
-        res.status(400).send("Sua senha está indefinida!");
-    } else {
-
-        usuarioModel.autenticar(email, senha)
-            .then(
-                function (resultadoAutenticar) {
-                    console.log(`\nResultados encontrados: ${resultadoAutenticar.length}`);
-                    console.log(`Resultados: ${JSON.stringify(resultadoAutenticar)}`); // transforma JSON em String
-
-                    if (resultadoAutenticar.length == 1) {
-                        console.log(resultadoAutenticar);
-
-                                    res.json({
-                                        id: resultadoAutenticar[0].id,
-                                        email: resultadoAutenticar[0].email,
-                                        nome: resultadoAutenticar[0].nome,
-                                        senha: resultadoAutenticar[0].senha
-                                    });
-                            
-                    } else if (resultadoAutenticar.length == 0) {
-                        res.status(403).send("Email e/ou senha inválido(s)");
-                    } else {
-                        res.status(403).send("Mais de um usuário com o mesmo login e senha!");
-                    }
-                }
-            ).catch(
-                function (erro) {
-                    console.log(erro);
-                    console.log("\nHouve um erro ao realizar o login! Erro: ", erro.sqlMessage);
-                    res.status(500).json(erro.sqlMessage);
-                }
-            );
-    }
-
+function erroBanco(res, erro) {
+    console.error("Erro MySQL:", erro.code || erro.message);
+    if (erro.code === "ER_DUP_ENTRY") return res.status(409).json({ mensagem: "E-mail, CNPJ ou razão social já cadastrados." });
+    return res.status(500).json({ mensagem: "Erro no banco de dados. Verifique a configuração do servidor." });
 }
-
-function cadastrar(req, res) {
-    // Crie uma variável que vá recuperar os valores do arquivo cadastro.html
-    var nome = req.body.nomeServer;
-    var email = req.body.emailServer;
-    var senha = req.body.senhaServer;
-
-    if (nome == undefined) {
-        res.status(400).send("Seu nome está undefined!");
-    } else if (email == undefined) {
-        res.status(400).send("Seu email está undefined!");
-    } else if (senha == undefined) {
-        res.status(400).send("Sua senha está undefined!");
-    } else {
-
-        // Passe os valores como parâmetro e vá para o arquivo usuarioModel.js
-        usuarioModel.cadastrar(nome, email, senha)
-            .then(
-                function (resultado) {
-                    res.json(resultado);
-                }
-            ).catch(
-                function (erro) {
-                    console.log(erro);
-                    console.log(
-                        "\nHouve um erro ao realizar o cadastro! Erro: ",
-                        erro.sqlMessage
-                    );
-                    res.status(500).json(erro.sqlMessage);
-                }
-            );
-    }
+async function autenticar(req, res) {
+    var { emailServer: email, senhaServer: senha } = req.body || {};
+    if (typeof email !== "string" || typeof senha !== "string" || !email.trim() || !senha || senha.length > 256) return res.status(400).json({ mensagem: "Informe e-mail e senha válidos." });
+    try {
+        var usuarios = await usuarioModel.autenticar(email.trim().toLowerCase(), senha);
+        if (!usuarios.length) return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
+        return res.json(usuarios[0]);
+    } catch (erro) { return erroBanco(res, erro); }
 }
-
-module.exports = {
-    autenticar,
-    cadastrar
+async function cadastrar(req, res) {
+    var { nomeServer: nome, cnpjServer: cnpj, emailServer: email, senhaServer: senha } = req.body || {};
+    if (typeof nome !== "string" || !nome.trim() || nome.trim().length > 100 || typeof cnpj !== "string" || !/^\d{14}$/.test(cnpj) || typeof email !== "string" || email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof senha !== "string" || senha.length < 8 || senha.length > 256) return res.status(400).json({ mensagem: "Informe razão social, CNPJ de 14 dígitos, e-mail válido e senha de 8 a 256 caracteres." });
+    try { return res.status(201).json(await usuarioModel.cadastrar(nome.trim(), cnpj, email.trim().toLowerCase(), senha)); }
+    catch (erro) { return erroBanco(res, erro); }
 }
+module.exports = { autenticar, cadastrar };

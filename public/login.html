@@ -5,15 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="stylesheet" href="./public/css/login_cadastro.css">
-    <link rel="shortcut icon" href="./public/assets/Insu-Logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/css/login_cadastro.css">
+    <link rel="shortcut icon" href="/assets/Insu-Logo.png" type="image/x-icon">
 </head>
 
 <body>
     <div class="container-login">
         <div class="content">
             <div class="imagem">
-                <a href="index.html"><img src="./public/assets/Insu-Logo.png" alt="Logo-Insu+"></a>
+                <a href="index.html"><img src="/assets/Insu-Logo.png" alt="Logo-Insu+"></a>
             </div>
             <h2>Entrar</h2>
             <h3>Seja bem-vindo de volta!</h3>
@@ -52,82 +52,19 @@
         }
 
         // Lê a lista de usuários salva no cadastro
-        function lerUsuarios() {
-            try {
-                return JSON.parse(localStorage.getItem('usuarios')) || [];
-            } catch (erro) {
-                return [];
-            }
-        }
-
-        function entrar() {
-            let usuarioEncontrado = []
+        localStorage.removeItem('usuarios');
+        async function entrar() {
             let email = ipt_email.value.trim().toLowerCase();
             let senha = ipt_senha.value;
-
-            if (email == "" || senha == "") {
-                alert("Preencha o e-mail e a senha.");
-                return;
-            }
-
-            let usuarios = lerUsuarios();
-
-            var emailVar = email;
-            var senhaVar = senha;
-
-
-            console.log("FORM LOGIN: ", emailVar);
-            console.log("FORM SENHA: ", senhaVar);
-
-            fetch("/usuarios/autenticar", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    emailServer: emailVar,
-                    senhaServer: senhaVar
-                })
-            }).then(function (resposta) {
-                console.log("ESTOU NO THEN DO entrar()!")
-
-                if (resposta.ok) {
-                    console.log(resposta);
-
-                    resposta.json().then(json => {
-                        console.log(json);
-                        localStorage.setItem('usuarioLogado', JSON.stringify({
-                        nome: usuarioEncontrado.nome,
-                        email: usuarioEncontrado.email}))
-
-                        setTimeout(function () {
-                            // dashboard está dentro da pasta "public", então usar caminho relativo
-                            window.location.href = "./public/dashboard/dash-home.html";
-                        }, 1000)
-                        ;
-
-                    });
-
-                } else {
-
-                    console.log("Houve um erro ao tentar realizar o login!");
-
-                    resposta.text().then(texto => {
-                        console.error(texto);
-                    });
-                }
-
-            }).catch(function (erro) {
-                console.log(erro);
-            })
-
-            return false;
-        }
-
-        function sumirMensagem() {
-            cardErro.style.display = "none"
+            if (!email || !senha) return alert('Preencha e-mail e senha.');
+            try {
+                let resposta = await fetch('/usuarios/autenticar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({emailServer:email, senhaServer:senha})});
+                let dados = await resposta.json();
+                if (!resposta.ok) return alert(dados.mensagem);
+                localStorage.setItem('usuarioLogado', JSON.stringify(dados));
+                window.location.href = '/dashboard/dash-home.html';
+            } catch (erro) { alert('Não foi possível conectar à API.'); }
         }
     </script>
 </body>
-
 </html>

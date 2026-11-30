@@ -5,7 +5,7 @@ var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
 // Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
 // A sintaxe do operador ternário é: condição ? valor_se_verdadeiro : valor_se_falso
 
-require("dotenv").config({ path: caminho_env });
+require("dotenv").config({ path: require("path").join(__dirname, caminho_env) });
 
 var express = require("express");
 var cors = require("cors");
@@ -20,11 +20,9 @@ var usuarioRouter = require("./src/routes/usuarios");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-// Serve the SiteInstitucional folder so paths like "/public/css/..." in the HTML resolve correctly
-// __dirname is .../SiteInstitucional/web-data-viz, so the parent directory is the SiteInstitucional root
-app.use(express.static(path.join(__dirname, "..")));
-
+// Serve somente os arquivos públicos do projeto.
 app.use(cors());
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);

@@ -5,21 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro</title>
-    <link rel="stylesheet" href="./public/css/login_cadastro.css">
-    <link rel="shortcut icon" href="./public/assets/Insu-Logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/css/login_cadastro.css">
+    <link rel="shortcut icon" href="/assets/Insu-Logo.png" type="image/x-icon">
 </head>
 
 <body>
     <div class="container">
         <div class="content">
             <div class="imagem">
-                <a href="index.html"><img src="./public/assets/Insu-Logo.png" alt="Logo-Insu+"></a>
+                <a href="index.html"><img src="/assets/Insu-Logo.png" alt="Logo-Insu+"></a>
             </div>
             <h2>Registro</h2>
 
-            <label for="ipt_nome">Nome Completo</label>
-            <input type="text" id="ipt_nome" class="input" placeholder="Nome Completo"><br>
+            <label for="ipt_nome">Razão social</label>
+            <input type="text" id="ipt_nome" class="input" placeholder="Razão social"><br>
 
+            <label for="ipt_cnpj">CNPJ</label>
+            <input type="text" id="ipt_cnpj" class="input" placeholder="14 dígitos" maxlength="18"><br>
             <label for="ipt_email">E-mail</label>
             <input type="text" id="ipt_email" class="input" placeholder="E-mail @gmail"><br>
 
@@ -125,85 +127,23 @@
         }
 
         // Lê a lista de usuários salva no navegador (ou uma lista vazia se não houver nada)
-        function lerUsuarios() {
-            try {
-                return JSON.parse(localStorage.getItem('usuarios')) || [];
-            } catch (erro) {
-                return [];
-            }
-        }
-
-        function cadastrar() {
+        localStorage.removeItem('usuarios');
+        async function cadastrar() {
             let nome = ipt_nome.value.trim();
+            let cnpj = document.getElementById('ipt_cnpj').value.replace(/[.\/-]/g, '').trim();
             let email = ipt_email.value.trim().toLowerCase();
             let senha = ipt_senha.value;
-            let confirmacao = ipt_senha_confirmacao.value;
-
-            if (nome == "" || email == "" || senha == "" || confirmacao == "") {
-                alert("Preencha todos os campos.");
-                return;
-            }
-
-            if (!email.includes("@") || !email.includes(".")) {
-                alert("Digite um e-mail válido.");
-                return;
-            }
-
-            // Bloqueia senha fraca
-            if (avaliarSenha(senha).nivel == "fraca") {
-                alert("Sua senha está fraca. Use pelo menos 8 caracteres, com letras maiúsculas e minúsculas, número e símbolo.");
-                return;
-            }
-
-            if (senha != confirmacao) {
-                alert("As senhas não coincidem.");
-                return;
-            }
-
-            let usuarios = lerUsuarios();
-            let jaExiste = usuarios.some(function (usuario) {
-                return usuario.email == email;
-            });
-            if (jaExiste) {
-                alert("Este e-mail já está cadastrado.");
-                return;
-            }
-
-            // Envia para o servidor primeiro; em caso de sucesso, salva localmente e redireciona
-            fetch("/usuarios/cadastrar", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    nomeServer: nome,
-                    emailServer: email,
-                    senhaServer: senha
-                }),
-            })
-                .then(function (resposta) {
-                    console.log("resposta: ", resposta);
-
-                    if (resposta.ok) {
-                        // salva localmente e redireciona para o login
-                        usuarios.push({ nome: nome, email: email, senha: senha });
-                        localStorage.setItem('usuarios', JSON.stringify(usuarios));
-                        alert("Conta criada com sucesso! Faça login para continuar.");
-                        setTimeout(() => {
-                            window.location = "login.html";
-                        }, 1000);
-
-                    } else {
-                        throw "Houve um erro ao tentar realizar o cadastro!";
-                    }
-                })
-                .catch(function (resposta) {
-                    console.log(`#ERRO: ${resposta}`);
-                    alert("Erro ao cadastrar. Tente novamente mais tarde.");
-                });
+            if (!nome || !/^\d{14}$/.test(cnpj) || !email || !senha) return alert('Preencha todos os campos e informe um CNPJ de 14 dígitos.');
+            if (avaliarSenha(senha).nivel == 'fraca') return alert('Escolha uma senha mais forte.');
+            if (senha !== ipt_senha_confirmacao.value) return alert('As senhas não coincidem.');
+            try {
+                let resposta = await fetch('/usuarios/cadastrar', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({nomeServer:nome, cnpjServer:cnpj, emailServer:email, senhaServer:senha}) });
+                let dados = await resposta.json();
+                if (!resposta.ok) return alert(dados.mensagem);
+                alert('Conta criada com sucesso!');
+                window.location.href = '/login.html';
+            } catch (erro) { alert('Não foi possível conectar à API.'); }
         }
-    
     </script>
 </body>
-
 </html>

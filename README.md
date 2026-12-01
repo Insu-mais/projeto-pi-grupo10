@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/assets/Insu-Logo.png" alt="Logo Insu+" width="210" />
+  <img src="public/assets/logo-insu-claro.png" alt="Logo Insu+" width="210" />
 
   # Insu+ | Tecnologia aplicada ao agronegócio
 

@@ -9,7 +9,7 @@
     <title>Insu+ | Visão geral</title>
     <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="./dash-graficos-fallback.js"></script>
+   
 </head>
 
 <body>
@@ -60,6 +60,12 @@
                     </div>
                 </div>
 
+                <!-- Seletor de canavial -->
+                <div class="canavial-select" aria-label="Seleção de canavial">
+                    <label for="select-canavial" class="canavial-select-label">Canavial</label>
+                    <select id="select-canavial" class="canavial-select-input"></select>
+                </div>
+
             </header>
 
                         <main class="main">
@@ -70,34 +76,34 @@
                     <div class="container-kpi">
                         <div class="row-kpi">
                             <img src="../assets/crescimento.png" alt="">
-                            <h4>Tratamento com maior altura</h4>
+                            <h4>Tratamento com maior altura <span id="badge-demo" style="display:none;background:#ffd; color:#222; padding:2px 6px; border-radius:4px; font-size:12px; margin-left:8px;">Dados de demonstração</span></h4>
                         </div>
-                        <span>Insumo A</span>
-                        <p>25% acima do grupo de controle</p>
+                        <span id="kpi-lider-name">—</span>
+                        <p id="kpi-lider-desc"></p>
                     </div>
                     <div class="container-kpi">
                         <div class="row-kpi">
                             <img src="../assets/insumo.png" alt="">
                             <h4>Ganho de altura sobre o controle</h4>
                         </div>
-                        <span>+28,4 cm</span>
-                        <p>142 cm com Insumo A vs. 113,6 cm sem insumo</p>
+                        <span id="kpi-colmos-meta">—</span>
+                        <p id="kpi-ganho-desc"></p>
                     </div>
                     <div class="container-kpi">
                         <div class="row-kpi">
                             <img src="../assets/insumo.png" alt="">
-                            <h4>Diferença entre os melhores insumos</h4>
+                            <h4>Alertas abertos</h4>
                         </div>
-                        <span>17 cm</span>
-                        <p>142 cm com Insumo A vs. 125 cm com Insumo B</p>
+                        <span id="kpi-alertas">0</span>
+                        <p id="kpi-alertas-desc">Alertas atuais</p>
                     </div>
                     <div class="container-kpi">
                         <div class="row-kpi">
                             <img src="../assets/crescimento.png" alt="">
-                            <h4>Crescimento médio dos melhores insumos</h4>
+                            <h4>Sensores com leitura recente</h4>
                         </div>
-                        <span>+21,3 cm</span>
-                        <p>Média dos insumos A, B e C</p>
+                        <span id="kpi-sensores">0</span>
+                        <p id="kpi-sensores-desc">com leitura / total</p>
                     </div>
                 </div>
 
@@ -126,128 +132,28 @@
                         </div>
                     </div>
 
+                <!-- Tabela-resumo por insumo -->
+                <section class="area-resumo" aria-label="Resumo por insumo">
+                    <h3>Resumo por insumo</h3>
+                    <div id="resumo-table-wrap" class="resumo-table-wrap">
+                        <p id="resumo-loading" class="resumo-loading">Carregando resumo...</p>
+                    </div>
+                </section>
+
+                    <section class="area-alertas">
+                        <h3>Alertas abertos</h3>
+                        <div id="alerts-list">Carregando alertas...</div>
+                    </section>
+
             </main>
         </div>
     </div>
 
-    <script>
-
-        const ctx = document.getElementById('grafico-colmo');
-
-        const labels = ['Controle', 'Insumo A', 'Insumo B', 'Insumo C'];
-        const data = {
-            labels: labels,
-            datasets: [{
-                label: 'Altura média em junho',
-                data: [113.6, 142, 125, 130],
-                backgroundColor: ['#084925', '#07F9A2', '#56B788', '#9DDCBF'],
-                borderWidth: 0
-            }]
-        };
-
-        const config = {
-            type: 'bar',
-            data: data,
-            options: {
-                maintainAspectRatio: false,
-                plugins: {tooltip: {callbacks: {label: function (item) {return item.dataset.label + ': ' + item.parsed.y + ' cm';}}}},
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {display: true, text: 'Altura (cm)'}
-                    }
-                }
-            }
-        };
-
-        new Chart(ctx, config);
-
-        const ctx2 = document.getElementById('grafico-produtividade');
-
-        const labels2 = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'];
-        const data2 = {
-            labels: labels2,
-            datasets: [
-                {
-                    label: 'Sem insumo (controle)',
-                    data: [12, 30, 51, 76, 99, 113.6],
-                    fill: false,
-                    borderColor: '#084925',
-                    tension: 0.1
-                },
-                {
-                    label: 'Insumo A',
-                    data: [12, 35, 62, 92, 119, 142],
-                    fill: false,
-                    borderColor: '#07B875',
-                    tension: 0.1
-                },
-                {
-                    label: 'Insumo B',
-                    data: [12, 32, 56, 82, 105, 125],
-                    fill: false,
-                    borderColor: '#56B788',
-                    tension: 0.1
-                },
-                {
-                    label: 'Insumo C',
-                    data: [12, 33, 59, 86, 109, 130],
-                    fill: false,
-                    borderColor: '#9DDCBF',
-                    tension: 0.1
-                }
-            ]
-        };
-
-        const config2 = {
-            type: 'line',
-            data: data2,
-            options: {
-                maintainAspectRatio: false,
-                plugins: {tooltip: {callbacks: {label: function (item) {return item.dataset.label + ': ' + item.parsed.y + ' cm';}}}},
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {display: true, text: 'Altura (cm)'}
-                    }
-                }
-            }
-        };
-
-        new Chart(ctx2, config2);
-
-        // KPIs calculadas com os mesmos dados dos graficos.
-        let alturasFinais = [142, 125, 130];
-        let nomesInsumos = ['Insumo A', 'Insumo B', 'Insumo C'];
-        let maior = 0;
-        let menor = 0;
-        for (let i = 1; i < alturasFinais.length; i++) {
-            if (alturasFinais[i] > alturasFinais[maior]) maior = i;
-            if (alturasFinais[i] < alturasFinais[menor]) menor = i;
-        }
-        document.getElementById('kpi-diferenca').textContent =
-            (alturasFinais[maior] - alturasFinais[menor]).toLocaleString('pt-BR') + ' cm';
-        document.getElementById('kpi-diferenca-descricao').textContent =
-            nomesInsumos[maior] + ' vs. ' + nomesInsumos[menor] + ' em junho';
-
-        let maiorGanho = 0;
-        let mesPico = 1;
-        let insumoPico = '';
-        for (let i = 0; i < data2.datasets.length; i++) {
-            let serie = data2.datasets[i];
-            for (let j = 1; j < serie.data.length; j++) {
-                let ganho = serie.data[j] - serie.data[j - 1];
-                if (ganho > maiorGanho) {
-                    maiorGanho = ganho;
-                    mesPico = j;
-                    insumoPico = serie.label;
-                }
-            }
-        }
-        document.getElementById('kpi-pico').textContent = '+' + maiorGanho.toLocaleString('pt-BR') + ' cm';
-        document.getElementById('kpi-pico-descricao').textContent =
-            insumoPico + ', de ' + labels2[mesPico - 1] + ' a ' + labels2[mesPico];
-    </script>
+    <script src="./js/api.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/charts.js"></script>
+    <script src="./js/alerts.js"></script>
+    <script src="./js/main.js"></script>
     <script src="./dash-telas.js"></script>
 </body>
 

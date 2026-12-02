@@ -1,21 +1,3 @@
--- =====================================================================
--- Insu+ — BANCO v3 (Versao 1o semestre)
--- Recria as tabelas do zero localmente, mantendo a estrutura das 8 tabelas.
--- =====================================================================
-
--- use insumais;--
-
-DROP TABLE IF EXISTS alerta;
-DROP TABLE IF EXISTS leitura;
-DROP TABLE IF EXISTS historico;
-DROP TABLE IF EXISTS sensor;
-DROP TABLE IF EXISTS colmo;
-DROP TABLE IF EXISTS amostra;
-DROP TABLE IF EXISTS canavial;
-DROP TABLE IF EXISTS insumo;
-DROP TABLE IF EXISTS usuario;
-DROP TABLE IF EXISTS cliente;
-
 CREATE TABLE cliente (
     id INT PRIMARY KEY AUTO_INCREMENT,
     razaoSocial VARCHAR(255) NOT NULL,
@@ -100,5 +82,3 @@ CREATE TABLE alerta (
     dtResolvido DATETIME DEFAULT NULL,
     FOREIGN KEY (fk_colmo) REFERENCES colmo(id)
 );
-
-

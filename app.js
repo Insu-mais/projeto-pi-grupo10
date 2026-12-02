@@ -19,6 +19,7 @@ var indexRouter = require("./src/routes/index");
 var usuarioRouter = require("./src/routes/usuarios");
 var dashboardRouter = require("./src/routes/dashboard");
 var alertasRouter = require("./src/routes/alertas");
+var canaviaisRouter = require("./src/routes/canaviais");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -30,6 +31,7 @@ app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/alertas", alertasRouter);
+app.use("/canaviais", canaviaisRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

@@ -1,4 +1,5 @@
 var usuarioModel = require("../models/usuarioModel");
+var jwt = require('jsonwebtoken');
 function erroBanco(res, erro) {
     console.error("Erro MySQL:", erro.code || erro.message);
     if (erro.code === "ER_DUP_ENTRY") return res.status(409).json({ mensagem: "E-mail, CNPJ ou razão social já cadastrados." });
@@ -10,7 +11,12 @@ async function autenticar(req, res) {
     try {
         var usuarios = await usuarioModel.autenticar(email.trim().toLowerCase(), senha);
         if (!usuarios.length) return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
-        return res.json(usuarios[0]);
+        var usuario = usuarios[0];
+        var secret = process.env.JWT_SECRET || 'insup-secret-dev';
+        var payload = { idUsuario: usuario.id, idCliente: usuario.fk_cliente, nome: usuario.nome };
+        var token = jwt.sign(payload, secret, { expiresIn: process.env.JWT_EXPIRES || '8h' });
+        usuario.token = token;
+        return res.json(usuario);
     } catch (erro) { return erroBanco(res, erro); }
 }
 async function cadastrar(req, res) {

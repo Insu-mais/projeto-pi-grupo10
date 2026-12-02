@@ -1,183 +1,104 @@
-CREATE DATABASE insumais; 
-USE insumais; 
+-- =====================================================================
+-- Insu+ — BANCO v3 (Versao 1o semestre)
+-- Recria as tabelas do zero localmente, mantendo a estrutura das 8 tabelas.
+-- =====================================================================
 
--- Tabela Cliente: Empresa que compra a solução
+-- use insumais;--
+
+DROP TABLE IF EXISTS alerta;
+DROP TABLE IF EXISTS leitura;
+DROP TABLE IF EXISTS historico;
+DROP TABLE IF EXISTS sensor;
+DROP TABLE IF EXISTS colmo;
+DROP TABLE IF EXISTS amostra;
+DROP TABLE IF EXISTS canavial;
+DROP TABLE IF EXISTS insumo;
+DROP TABLE IF EXISTS usuario;
+DROP TABLE IF EXISTS cliente;
+
 CREATE TABLE cliente (
     id INT PRIMARY KEY AUTO_INCREMENT,
     razaoSocial VARCHAR(255) NOT NULL,
-    cnpj CHAR(14) UNIQUE NOT NULL
+    cnpj CHAR(14) NOT NULL UNIQUE,
+    ativo TINYINT NOT NULL DEFAULT 1,
+    dtCadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE usuario (
     id INT PRIMARY KEY AUTO_INCREMENT,
     fk_cliente INT NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    senha VARCHAR(255) NOT NULL,
-    CONSTRAINT fk_usuario_cliente FOREIGN KEY (fk_cliente) REFERENCES cliente(id),
-    CONSTRAINT chkEmail CHECK (email LIKE '%@%')
-);
-
--- Tabela Insumo: Produtos aplicados nas amostras
-CREATE TABLE insumo(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    tipo VARCHAR(100) NOT NULL,
-    fabricante VARCHAR(255) NOT NULL,
-    custoPorTon DECIMAL(10,2) NOT NULL
-);
-
--- Tabela Canavial: Pertence a um cliente específico
-CREATE TABLE canavial(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    fk_dono INT NOT NULL,
-    metaVol INT NOT NULL,
-    CONSTRAINT fk_canavial_cliente FOREIGN KEY (fk_dono) REFERENCES cliente(id) ON DELETE CASCADE
-);
-
--- Tabela Amostra: Lotes de teste dentro de um canavial
-CREATE TABLE amostra(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    fk_canavial INT NOT NULL,
-    fk_insumo INT NOT NULL,
-    dtCicloInit DATE NOT NULL,
-    dtColeta DATE DEFAULT NULL,
-    CONSTRAINT fk_amostra_canavial FOREIGN KEY (fk_canavial) REFERENCES canavial(id) ON DELETE CASCADE,
-    CONSTRAINT fk_amostra_insumo FOREIGN KEY (fk_insumo) REFERENCES insumo(id)
-);
-
--- Tabela Colmo: Plantas individuais monitoradas
-CREATE TABLE colmo(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    fk_amostra INT NOT NULL,
-    altura INT NOT NULL,
-    raio INT NOT NULL,
-    dtPlantado DATETIME DEFAULT NULL,
-    dtUltimaLeitura DATETIME DEFAULT NOW(),
-    CONSTRAINT fk_colmo_amostra FOREIGN KEY (fk_amostra) REFERENCES amostra(id) ON DELETE CASCADE
-);
-
--- Tabela Sensor: Dispositivos IoT instalados nos colmos
-CREATE TABLE sensor(
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    medicao INT NOT NULL,
-    orientacao CHAR(1) NOT NULL,
-    dtInstalacao DATETIME DEFAULT NOW(),
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    senhaHash VARCHAR(255) NOT NULL,
+    perfil VARCHAR(20) NOT NULL DEFAULT 'ANALISTA',
     ativo TINYINT NOT NULL DEFAULT 1,
-    fk_colmo INT NOT NULL,
-    CONSTRAINT chkOrientacao CHECK(orientacao IN('V','H')),
-    CONSTRAINT fk_sensor_colmo FOREIGN KEY (fk_colmo) REFERENCES colmo(id) ON DELETE CASCADE
+    dtCriacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fk_cliente) REFERENCES cliente(id)
 );
 
--- Tabela Historico: Linha do tempo do crescimento do colmo
-CREATE TABLE historico(
-    idHist INT PRIMARY KEY AUTO_INCREMENT,
-    fk_colmo INT NOT NULL,
-    alturaPast INT NOT NULL,
-    raioPast INT NOT NULL,
-    dtReg DATETIME DEFAULT NOW(),
-    CONSTRAINT fk_historico_colmo FOREIGN KEY (fk_colmo) REFERENCES colmo(id) ON DELETE CASCADE
-);
-
--- Inserção de dados iniciais
-INSERT INTO cliente (nmFantasia, cnpj, senha, email) 
-VALUES ('Usina Raizen Teste', '12345678000199', 'senha123', 'contato@raizen.com');
-
-INSERT INTO insumo (tipo, fabricante, custoPorTon) 
-VALUES ('Fertilizante nitrogenado', 'Yara', 335.00), 
-       ('Herbicida', 'Ihara', 300.00);
-
-INSERT INTO canavial (fk_dono, metaVol) 
-VALUES (1, 5000);
-
-INSERT INTO amostra (fk_canavial, fk_insumo, dtCicloInit, dtColeta) 
-VALUES (1, 1, '2026-01-01', NULL), 
-       (1, 2, '2026-01-01', NULL);
-
-INSERT INTO colmo (fk_amostra, altura, raio, dtPlantado) VALUES 
-(1, 45, 2, '2026-01-05'), 
-(1, 47, 2, '2026-01-05'), 
-(1, 44, 2, '2026-01-05'), 
-(1, 46, 2, '2026-01-05'), 
-(1, 45, 2, '2026-01-05');
-
-INSERT INTO sensor (medicao, orientacao, dtinstalacao, ativo, fk_colmo) VALUES 
-(45, 'V', '2026-01-05', 1, 1), (2, 'H', '2026-01-05', 1, 1), 
-(47, 'V', '2026-01-05', 1, 2), (2, 'H', '2026-01-05', 1, 2), 
-(44, 'V', '2026-01-05', 1, 3), (2, 'H', '2026-01-05', 1, 3), 
-(46, 'V', '2026-01-05', 1, 4), (2, 'H', '2026-01-05', 1, 4), 
-(45, 'V', '2026-01-05', 1, 5), (2, 'H', '2026-01-05', 1, 5);
-
-INSERT INTO historico (fk_colmo, alturaPast, raioPast, dtReg) VALUES 
-(1, 45, 2, '2026-01-05'), 
-(2, 47, 2, '2026-01-05'), 
-(3, 44, 2, '2026-01-05'), 
-(4, 46, 2, '2026-01-05'), 
-(5, 45, 2, '2026-01-05');
-
--- Atualização simulando crescimento da planta
-UPDATE colmo SET altura = 68, raio = 3, fk_amostra = 2 WHERE id = 1;
-UPDATE colmo SET altura = 70, raio = 3, fk_amostra = 2 WHERE id = 2;
-UPDATE colmo SET altura = 66, raio = 3, fk_amostra = 2 WHERE id = 3;
-UPDATE colmo SET altura = 69, raio = 3, fk_amostra = 2 WHERE id = 4;
-UPDATE colmo SET altura = 67, raio = 3, fk_amostra = 2 WHERE id = 5;
-
--- Consulta 1: Estado atual das plantas
-SELECT 
-    id AS 'Identificador do colmo', 
-    altura AS 'Altura em CM', 
-    raio AS 'Raio em CM', 
-    dtPlantado AS 'Data de Plantio' 
-FROM colmo 
-ORDER BY id;
-
--- Consulta 2: Insumos aplicados e dados da colheita
-SELECT 
-    a.id AS 'Amostra', 
-    i.tipo AS 'Insumo', 
-    a.dtCicloInit AS 'Inicio do Ciclo', 
-    a.dtColeta AS 'Data da Coleta' 
-FROM amostra a
-JOIN insumo i ON a.fk_insumo = i.id;
-
--- Consulta 3: Comparação de crescimento
-SELECT 
-    c.id AS 'Colmo', 
-    h.alturaPast AS 'Altura Anterior', 
-    c.altura AS 'Altura Atual'
-FROM colmo c
-	JOIN historico h 
-		ON h.fk_colmo = c.id;
-
--- Consulta 4: Relatório geral do canavial
-SELECT 
-    cli.nmFantasia AS 'Cliente', 
-    can.id AS 'Canavial', 
-    can.metaVol AS 'Meta de Toneladas', 
-    CONCAT(i.tipo, ' do ', i.fabricante) AS 'Info. do Insumo', 
-    a.dtCicloInit AS 'Inicio do ciclo', 
-    a.dtColeta AS 'Status de Coleta' 
-FROM cliente cli
-	JOIN canavial can 
-		ON can.fk_dono = cli.id
-	JOIN amostra a 
-		ON a.fk_canavial = can.id
-	JOIN insumo i 
-		ON a.fk_insumo = i.id
-ORDER BY cli.nmFantasia;
-
-
-
-ALTER TABLE cliente 
-    CHANGE COLUMN nmFantasia razaoSocial VARCHAR(255) NOT NULL,
-    DROP COLUMN email,
-    DROP COLUMN senha;
-    
-    
-CREATE TABLE IF NOT EXISTS usuario (
+CREATE TABLE canavial (
     id INT PRIMARY KEY AUTO_INCREMENT,
     fk_cliente INT NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    senha VARCHAR(255) NOT NULL,
-    CONSTRAINT fk_usuario_cliente FOREIGN KEY (fk_cliente) REFERENCES cliente(id),
-    CONSTRAINT chkEmail CHECK (email LIKE '%@%')
+    nome VARCHAR(100) NOT NULL,
+    metaAltura DECIMAL(6,1) NOT NULL,
+    ativo TINYINT NOT NULL DEFAULT 1,
+    dtCadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fk_cliente) REFERENCES cliente(id)
 );
+
+CREATE TABLE insumo (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fk_cliente INT NOT NULL,
+    nome VARCHAR(100) NOT NULL,
+    tipo VARCHAR(30) NOT NULL,
+    descricao VARCHAR(255) DEFAULT NULL,
+    ativo TINYINT NOT NULL DEFAULT 1,
+    FOREIGN KEY (fk_cliente) REFERENCES cliente(id),
+    UNIQUE (fk_cliente, nome)
+);
+
+CREATE TABLE amostra (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fk_canavial INT NOT NULL,
+    fk_insumo INT DEFAULT NULL,
+    nome VARCHAR(100) NOT NULL,
+    dtCicloInit DATE NOT NULL,
+    dtColeta DATE DEFAULT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'EM_ANDAMENTO',
+    FOREIGN KEY (fk_canavial) REFERENCES canavial(id),
+    FOREIGN KEY (fk_insumo) REFERENCES insumo(id)
+);
+
+CREATE TABLE colmo (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fk_amostra INT NOT NULL,
+    identificacao VARCHAR(50) NOT NULL,
+    distanciaSolo DECIMAL(6,1) NOT NULL,
+    dtInstalacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ativo TINYINT NOT NULL DEFAULT 1,
+    simulado TINYINT NOT NULL DEFAULT 0,
+    FOREIGN KEY (fk_amostra) REFERENCES amostra(id),
+    UNIQUE (fk_amostra, identificacao)
+);
+
+CREATE TABLE leitura (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    fk_colmo INT NOT NULL,
+    distancia DECIMAL(6,1) NOT NULL,
+    altura DECIMAL(6,1) NOT NULL,
+    dtLeitura DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fk_colmo) REFERENCES colmo(id)
+);
+
+CREATE TABLE alerta (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fk_colmo INT NOT NULL,
+    tipo VARCHAR(30) NOT NULL,
+    mensagem VARCHAR(255) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ABERTO',
+    dtGerado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    dtResolvido DATETIME DEFAULT NULL,
+    FOREIGN KEY (fk_colmo) REFERENCES colmo(id)
+);
+
 

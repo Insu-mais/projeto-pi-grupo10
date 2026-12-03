@@ -9,7 +9,7 @@
     <title>Detalhes do insumo</title>
     <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="./dash-graficos-fallback.js"></script>
+  
 </head>
 
 <body>
@@ -47,7 +47,7 @@
 
             <header class="header">
                 <div class="ola-header">
-                    <h2>Olá, User!</h2>
+                    <h2>Olá, <span id="dash-usuario-nome">User</span></h2>
                     <p>Aqui está um resumo do seu canavial.</p>
                 </div>
 
@@ -55,7 +55,10 @@
                     <img src="../assets/user-conta.png" alt="User conta">
                     <div class="nome-user-header">
                         <h3>User</h3>
-                        <p>Fazenda Boa Vista</p>
+                        <p id="dash-usuario-cliente">Fazenda Boa Vista</p>
+                        <div class="dash-user-pill" aria-label="Perfil do usuário">
+                            <span id="dash-usuario-perfil" class="dash-user-perfil">—</span>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -281,6 +284,21 @@
         });
     </script>
     <script src="./dash-telas.js"></script>
+    <script>
+        (function () {
+            try {
+                const u = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+                const nome = u && u.nome ? String(u.nome) : null;
+                const perfil = u && u.perfil ? String(u.perfil) : null;
+                const elNome = document.getElementById('dash-usuario-nome');
+                if (elNome && nome) elNome.textContent = nome;
+                const elCliente = document.getElementById('dash-usuario-cliente');
+                if (elCliente && nome) elCliente.textContent = nome;
+                const elPerfil = document.getElementById('dash-usuario-perfil');
+                if (elPerfil && perfil) elPerfil.textContent = perfil;
+            } catch (e) { }
+        })();
+    </script>
 </body>
 
 </html>

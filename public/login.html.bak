@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="/css/login_cadastro.css">
+    <link rel="shortcut icon" href="/assets/Insu-Logo.png" type="image/x-icon">
+</head>
+
+<body>
+    <div class="container-login">
+        <div class="content">
+            <div class="imagem">
+                <a href="index.html"><img src="/assets/Insu-Logo.png" alt="Logo-Insu+"></a>
+            </div>
+            <h2>Entrar</h2>
+            <h3>Seja bem-vindo de volta!</h3>
+
+            <label for="ipt_email">Email</label>
+            <input type="text" id="ipt_email" class="input" placeholder="E-mail @gmail"><br>
+
+            <label for="ipt_senha">Senha</label>
+            <div class="campo-senha">
+                <input type="password" id="ipt_senha" class="input" placeholder="Senha">
+                <button type="button" class="botao-olho" onclick="alternarSenha('ipt_senha', this)">Mostrar</button>
+            </div>
+            <br>
+
+            <button class="button" onclick="entrar()">Entrar</button>
+            <div class="row">
+                <p>Ainda não tem conta?</p> <a href="cadastro.html" class="link"> Registre-se aqui</a>
+                <!-- a tag <a> é um link, e o href é para onde ele redireciona -->
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Mostra ou oculta a senha do campo informado
+        function alternarSenha(idCampo, botao) {
+            let campo = document.getElementById(idCampo);
+
+            if (campo.type == "password") {
+                campo.type = "text";
+                botao.textContent = "Ocultar";
+            } else {
+                campo.type = "password";
+                botao.textContent = "Mostrar";
+            }
+        }
+
+        // Lê a lista de usuários salva no cadastro
+        localStorage.removeItem('usuarios');
+        async function entrar() {
+            let email = ipt_email.value.trim().toLowerCase();
+            let senha = ipt_senha.value;
+            if (!email || !senha) return alert('Preencha e-mail e senha.');
+            try {
+                let resposta = await fetch('/usuarios/autenticar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({emailServer:email, senhaServer:senha})});
+                let dados = await resposta.json();
+                if (!resposta.ok) return alert(dados.mensagem);
+                localStorage.setItem('usuarioLogado', JSON.stringify(dados));
+                window.location.href = '/dashboard/dash-home.html';
+            } catch (erro) { alert('Não foi possível conectar à API.'); }
+        }
+    </script>
+</body>
+</html>
+

@@ -59,7 +59,7 @@
         localStorage.removeItem('usuarios');
         async function entrar() {
             let email = ipt_email.value.trim().toLowerCase();
-            let senha = ipt_senha.value;
+            let senha = ipt_senha.value.trim();
             if (!email || !senha) return alert('Preencha e-mail e senha.');
             try {
                 let resposta = await fetch('/usuarios/autenticar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emailServer: email, senhaServer: senha }) });

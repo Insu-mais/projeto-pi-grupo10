@@ -163,6 +163,7 @@
   flex-direction: column;
   gap: 10px;
   min-height: 160px;
+  flex-shrink: 0;
 }
 
 .area-resumo h3 {

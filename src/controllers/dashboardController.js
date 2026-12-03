@@ -21,6 +21,7 @@ async function kpis(req, res) {
         var sensores = { comLeituraRecente: 0, total: 0 };
         var alertasAbertos = 0;
         var temDadosSimulados = false;
+        var insumoLider = null;
 
         if (canavial) {
             var r = await database.executar(`SELECT COUNT(*) AS total FROM colmo c JOIN amostra a ON a.id = c.fk_amostra WHERE a.fk_canavial = ?`, [canavial]);
@@ -28,15 +29,56 @@ async function kpis(req, res) {
 
             // últimos registros por colmo
             var lastRead = await database.executar(`
-                SELECT l.fk_colmo, l.altura, l.dtLeitura
+                SELECT
+                    l.fk_colmo,
+                    l.altura,
+                    l.dtLeitura,
+                    a.fk_insumo,
+                    IFNULL(i.nome, 'Controle') AS insumoNome
                 FROM leitura l
-                JOIN (SELECT fk_colmo, MAX(dtLeitura) AS ultima FROM leitura GROUP BY fk_colmo) u ON l.fk_colmo = u.fk_colmo AND l.dtLeitura = u.ultima
-                WHERE l.fk_colmo IN (SELECT c.id FROM colmo c JOIN amostra a ON a.id = c.fk_amostra WHERE a.fk_canavial = ?)
+                JOIN (SELECT fk_colmo, MAX(dtLeitura) AS ultima FROM leitura GROUP BY fk_colmo) u
+                    ON l.fk_colmo = u.fk_colmo AND l.dtLeitura = u.ultima
+                JOIN colmo c ON c.id = l.fk_colmo
+                JOIN amostra a ON a.id = c.fk_amostra
+                LEFT JOIN insumo i ON i.id = a.fk_insumo
+                WHERE a.fk_canavial = ?
             `, [canavial]);
 
             if (metaAltura !== null) {
                 colmosNaMeta.total = totalColmos;
                 colmosNaMeta.atingiram = lastRead.filter(x => parseFloat(x.altura) >= parseFloat(metaAltura)).length;
+            }
+
+            // KPI 1 — tratamento com maior ganho vs Controle (média das últimas leituras por insumo)
+            var controleAlturas = lastRead.filter(x => x.fk_insumo === null).map(x => Number(x.altura)).filter(n => Number.isFinite(n));
+            var controleMedia = controleAlturas.length ? (controleAlturas.reduce((a, b) => a + b, 0) / controleAlturas.length) : null;
+
+            var porInsumo = {};
+            lastRead.forEach(x => {
+                if (x.fk_insumo === null) return; // ignora controle aqui (é referência)
+                var key = x.fk_insumo;
+                if (!porInsumo[key]) porInsumo[key] = { nome: x.insumoNome || `Insumo ${key}`, alturas: [] };
+                var v = Number(x.altura);
+                if (Number.isFinite(v)) porInsumo[key].alturas.push(v);
+            });
+
+            var tratamentos = Object.entries(porInsumo).map(([fkInsumo, info]) => {
+                var media = info.alturas.length ? (info.alturas.reduce((a, b) => a + b, 0) / info.alturas.length) : null;
+                return { fkInsumo, nome: info.nome, media };
+            }).filter(x => x.media !== null);
+
+            if (tratamentos.length) {
+                if (controleMedia !== null) {
+                    tratamentos.sort((a, b) => (b.media - controleMedia) - (a.media - controleMedia));
+                    var top = tratamentos[0];
+                    var ganhoCm = top.media - controleMedia;
+                    insumoLider = { nome: top.nome, ganhoCm: Math.round(ganhoCm * 10) / 10 };
+                } else {
+                    // Sem controle: mostra o tratamento com maior altura média (sem ganho)
+                    tratamentos.sort((a, b) => b.media - a.media);
+                    var top = tratamentos[0];
+                    insumoLider = { nome: top.nome, ganhoCm: null, semControle: true };
+                }
             }
 
             // sensores: total ao vivo (ativo=1 e simulado=0)
@@ -68,7 +110,7 @@ async function kpis(req, res) {
         }
 
         var result = {
-            insumoLider: null,
+            insumoLider,
             semControle: false,
             colmosNaMeta: colmosNaMeta,
             alertasAbertos: alertasAbertos,

@@ -38,6 +38,11 @@ async function resolver(req, res) {
         var idAlerta = Number(req.params.id);
         if (!idCliente) return res.status(400).json({ mensagem: 'Cliente não identificado no token.' });
         if (!idAlerta) return res.status(400).json({ mensagem: 'ID do alerta inválido' });
+        var perfil = (req.usuario && req.usuario.perfil) ? String(req.usuario.perfil).toUpperCase() : 'ANALISTA';
+        // Permissão: somente ADMIN e GESTOR resolvem alertas
+        if (perfil !== 'ADMIN' && perfil !== 'GESTOR') {
+            return res.status(403).json({ mensagem: 'Sem permissão para resolver alertas.' });
+        }
 
         // Atualiza somente se o alerta pertence ao cliente
         var upd = await database.executar(`

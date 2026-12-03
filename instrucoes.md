@@ -1,88 +1,102 @@
-## Fase 1 — Banco de dados pronto para as telas essenciais
+# Insu+ — Situação Atual, Alinhamento de KPIs e Escopo da Dashboard
 
-### Objetivo
-Deixar o MySQL do Insu+ pronto para receber o back-end (API Node.js) e o front,
-**cobrindo somente as telas essenciais** da apresentação de 04/12/2026:
+## 1) Objetivo desta etapa
 
-1. Login
-2. Cadastro da empresa (cliente + primeiro usuário)
-3. Visão geral do canavial (dash-home)
-4. Insumos (lista e comparação)
-5. Detalhe do insumo
+Entregar a **tela da dashboard (`dash-home.html`) 100% funcional, coerente e navegável** para a apresentação, com dados reais vindos da API/MySQL a partir de **carga mockada/semeada diretamente no banco** (sem depender de telas ou formulários de cadastro de canavial, insumo, amostra ou colmo estarem prontos no site).
 
-Tudo que não serve a essas 5 telas fica **fora** da Fase 1 (ver "Fora do escopo").
+## 2) O que já está funcionando (Base destravada)
 
-### O que entregar
-1. `script-banco.sql` único, que roda do zero (DROP/CREATE das tabelas na ordem certa).
-2. `script-demo.sql` com os dados de demonstração (ver "Dados de demonstração").
-3. `views.sql` com as views usadas pela dashboard (ver "Views").
-4. Um parágrafo curto explicando o que mudou em relação ao banco anterior.
+1. **Autenticação e Sessão:**
 
-Não mexer em back-end nem em front nesta fase. Se algo do banco depender de uma
-decisão que não está aqui, perguntar antes de assumir.
+   * `POST /usuarios/autenticar` validando senha com `.trim()` e retornando JWT com `idUsuario`, `idCliente` (`fk_cliente`) e `nome`.
 
-### Decisões já aprovadas (respeitar)
-- Usuários são só funcionários dos clientes (sem super admin).
-- Perfis: ADMIN, GESTOR, ANALISTA. O usuário só enxerga os canaviais da própria empresa.
-- Cadastro da empresa: razão social, CNPJ, e-mail e senha, mais o nome do usuário. Login só com e-mail e senha.
-- Meta = altura fixa em **centímetros**, cadastrada pelo cliente em cada canavial.
-- Um sensor por colmo: **colmo e sensor viram uma só tabela**.
-- Insumos são cadastrados pelo cliente (nome, tipo, descrição opcional).
-- Grupo de controle = amostra **sem insumo**.
-- Leitura do Arduino gravada a cada 30 minutos.
-- Exclusão **lógica** (campo de status/ativo; nunca apagar de verdade).
-- Alertas só na dashboard, de três tipos: `META_ATINGIDA`, `SENSOR_SEM_LEITURA` (1 hora sem leitura) e `QUEDA_BRUSCA`.
-- Sem raio, sem custo, sem lucro, sem retorno financeiro em nenhuma tabela ou view.
+2. **Isolamento por Cliente (`fk_cliente`):**
 
-### Tabelas necessárias (nomes são sugestão; ajustar ao script atual)
-| Tabela | Campos principais | Usada por |
-|---|---|---|
-| cliente | id, razao_social, cnpj (único), ativo | Cadastro |
-| usuario | id, cliente_id, nome, email (único), senha (guardar hash), perfil, ativo | Login, Cadastro |
-| canavial | id, cliente_id, nome, meta_altura_cm, ativo | Visão geral (seletor), meta nos gráficos |
-| insumo | id, cliente_id, nome, tipo, descricao (opcional), ativo | Insumos, Detalhe |
-| amostra | id, canavial_id, insumo_id (**NULL = controle**), nome, ativo | Comparação entre tratamentos |
-| colmo | id, amostra_id, codigo_sensor (único), ativo | Detalhe, KPI de sensores |
-| historico | id, colmo_id, altura_cm, data_hora | Gráficos, KPIs |
-| alerta | id, canavial_id, colmo_id (opcional), tipo, mensagem, status (ABERTO/RESOLVIDO), criado_em, resolvido_em | Alertas abertos, KPI de alertas |
+   * `GET /canaviais` retorna apenas os canaviais do cliente logado.
 
-A tabela `alerta` é nova se o banco anterior não a tinha. Índices mínimos:
-`historico (colmo_id, data_hora)`, `alerta (canavial_id, status)`, `usuario (email)`.
+   * As rotas do dashboard (`kpis`, `evolucao`, `resumo`, `alertas`) validam `WHERE id = ? AND fk_cliente = ?`, bloqueando acesso a canaviais de outros clientes.
 
-### O que cada tela precisa do banco
-- **Login:** buscar usuário ativo por e-mail e devolver id, nome, perfil e cliente.
-- **Cadastro da empresa:** inserir `cliente` e o primeiro `usuario` (perfil ADMIN) juntos; se um falhar, nenhum é gravado.
-- **Visão geral (por canavial escolhido no seletor):**
-  - KPI 1: insumo com maior altura final e quanto % acima do controle.
-  - KPI 2: ganho de altura sobre o controle, em cm.
-  - KPI 3: quantidade de alertas abertos.
-  - KPI 4: sensores com leitura recente (última hora) / total de sensores ativos.
-  - Gráfico de evolução: altura média por mês, por insumo e controle.
-  - Gráfico de comparação: altura média final por insumo e controle.
-  - Tabela-resumo por insumo e lista de alertas abertos.
-- **Insumos:** um registro por insumo com altura final, ganho sobre o controle e quantidade de colmos.
-- **Detalhe do insumo:** altura por mês contra o controle, colmos do insumo com a última leitura e os alertas dele.
+3. **Encadeamento de Dados no Banco:**
 
-### Views (alimentam o front sem SQL complexo no JS)
-- `vw_altura_mensal`: canavial, insumo (ou "Controle"), mês, altura média em cm.
-- `vw_resumo_insumo`: canavial, insumo, altura final, ganho sobre o controle em cm e em %, quantidade de colmos, status.
-- `vw_kpis_canavial`: os 4 KPIs de cima, uma linha por canavial.
-- `vw_alertas_abertos`: alertas com status ABERTO, tipo, mensagem, canavial/insumo e criado_em.
-- `vw_colmos_ultima_leitura`: colmo, insumo, última altura e data/hora da última leitura.
+   * Estrutura validada: `cliente` → `canavial` / `insumo` → `amostra` → `colmo` → `leitura` e `alerta`.
 
-### Dados de demonstração
-- 1 cliente (Fazenda Boa Vista), 3 usuários (um por perfil), 1 a 2 canaviais com meta cadastrada.
-- Controle + Insumos A, B e C com histórico mensal de janeiro a junho (A líder, coerente com a dashboard atual).
-- Pelo menos 1 alerta de cada tipo, para a apresentação mostrar os três.
-- Valores de leitura que permitam disparar alerta na demo (o grupo usará `Math.random` para elevar a leitura do Arduino).
+   * Com o dataset mínimo inserido no MySQL, a tela já carrega dados reais ao selecionar o canavial.
 
-### Fora do escopo desta fase
-Telas de cadastro de canavial/insumo/amostra/colmo (próxima fase), histórico completo de
-alertas, gestão de usuários, configuração, recuperação de senha, alerta de estagnação,
-e-mail de alerta, calculadora financeira.
+## 3) Entendimento e Ajuste das 4 KPIs na Tela
 
-### Critérios de pronto
-- O script roda do zero sem erro e na ordem correta das chaves estrangeiras.
-- Cada view devolve dados coerentes com os números da dashboard de demonstração.
-- Um usuário de um cliente não consegue, por nenhuma view, ver dados de outro cliente (toda consulta filtra por `cliente_id`).
-- Nada no banco guarda custo, lucro ou raio.
+Para que a dashboard faça sentido imediato para o usuário (analista/gestor) sem ambiguidades visuais, cada card cruza dados específicos e deve ter **título, valor e subtítulo alinhados**:
+
+| Card na Tela | O que responde ao usuário | Dados cruzados no banco | Ajuste necessário | 
+| ----- | ----- | ----- | ----- | 
+| **1. Tratamento com maior ganho** (`#kpi-lider-name`, `#kpi-lider-desc`) | Qual insumo está performando melhor no canavial selecionado em comparação ao Controle (`fk_insumo IS NULL`). | `canavial` → `amostra` (agrupada por `fk_insumo`) → `colmo` → `leitura` (`altura`, `dtLeitura`). | Hoje retorna `null` (`—`). Ajustar `dashboardController.js:kpis()` para retornar `{ nome, ganhoCm }` (ou o de maior altura com aviso *"Sem amostra controle"* caso não haja controle). | 
+| **2. Colmos na meta** (`#kpi-colmos-meta`) | Quantos colmos monitorados já atingiram ou passaram da `metaAltura` do canavial na última leitura (`X de Y`). | `canavial.metaAltura` × última `leitura.altura` de cada `colmo` do canavial. | No `dash-home.html`, o título atual diz *"Ganho de altura sobre o controle"*, mas exibe `X de Y` colmos na meta. **Corrigir o `<h4>` para `"Colmos na meta"`** e o subtítulo para `"atingiram a meta"`. | 
+| **3. Alertas abertos** (`#kpi-alertas`) | Quantos eventos exigem atenção agora (`status = 'ABERTO'`). | `alerta` (`status = 'ABERTO'`) → `colmo` → `amostra` → `canavial`. | Manter contagem e exibir lista logo abaixo para consulta e resolução (`ADMIN` / `GESTOR`). | 
+| **4. Sensores com leitura recente** (`#kpi-sensores`) | Quantos sensores reais ativos (`ativo = 1` e `simulado = 0`) enviaram leitura dentro de `SILENCIO_MIN` (`X de Y`). | `colmo` (`ativo = 1`, `simulado = 0`) × última `leitura.dtLeitura` vs. `SILENCIO_MIN`. | Manter cálculo e deixar claro no subtítulo: `"ativos com leitura recente"`. | 
+
+### Ajustes de coerência visual na `dash-home.html`
+
+* **Badge de demonstração (`#badge-demo`):** Remover o texto fixo *"Dados demonstrativos."* do subtítulo principal da página para que a sinalização fique exclusivamente no badge `#badge-demo` quando `temDadosSimulados` for verdadeiro (`colmo.simulado = 1`).
+
+* **Textos dos gráficos:** Substituir textos estáticos antigos (*"janeiro a junho"*, *"O Insumo A encerrou junho..."*) por descrições dinâmicas ou neutras condizentes com o ciclo monitorado.
+
+## 4) Novo Escopo das Próximas Instruções (Foco: Dashboard Funcional com Dados Mockados)
+
+### O que FICA FORA deste momento (não gastar tempo agora)
+
+* Criação ou integração de formulários web para cadastrar canaviais, insumos, amostras ou colmos.
+
+* Tela interna de gerenciamento de usuários ou seletores de perfil no cadastro público.
+
+### O que ENTRA no foco imediato (ordem de execução)
+
+#### Etapa 1 — Ajuste Simples de Perfil no Back-end (`usuarioModel.js` e `usuarioController.js`)
+
+* **Cadastro público (`POST /usuarios/cadastrar`):** Ao criar a empresa (`cliente`) + primeiro usuário na transação, passar `'ADMIN'` explicitamente no `INSERT INTO usuario (fk_cliente, nome, email, senhaHash, perfil)` para que o criador da conta não nasça como `ANALISTA` por `DEFAULT`.
+
+* **Autenticação (`POST /usuarios/autenticar`):** Incluir `u.perfil` no `SELECT` do `usuarioModel.autenticar` e incluir `perfil: usuario.perfil` no payload do JWT e no retorno JSON do `usuarioController.autenticar`.
+
+* **Perfis `GESTOR` e `ANALISTA`:** Neste momento, são criados via **carga mockada/SQL** diretamente na tabela `usuario` (com `senhaHash` válido) para testar diferentes níveis de acesso sem precisar construir tela de usuários agora.
+
+#### Etapa 2 — Alinhamento Visual e de KPIs no Front-end (`dash-home.html` e `main.js`)
+
+* Corrigir o título/descrição do card **Colmos na meta** para bater com o dado `X de Y`.
+
+* Limpar textos estáticos desatualizados dos gráficos e do subtítulo da página.
+
+* Garantir que o seletor de canavial carregue automaticamente o primeiro canavial do cliente logado (evitando `404` por ID fixo `1`) e atualize KPIs, gráficos, tabela-resumo e alertas ao trocar de opção.
+
+#### Etapa 3 — Ajuste do `insumoLider` no Back-end (`dashboardController.js`)
+
+* Implementar o cálculo do tratamento líder na rota `GET /dashboard/kpis?canavial=<id>`:
+
+  * Calcular a média da última altura por insumo e comparar com a média da amostra controle (`fk_insumo IS NULL`).
+
+  * Retornar `{ nome, ganhoCm }` quando houver controle, ou `{ nome, ganhoCm: null, semControle: true }` destacando o tratamento de maior altura quando não houver controle.
+
+#### Etapa 4 — Script SQL de Carga Mockada Completa por Canavial
+
+* Criar um script SQL reutilizável (parametrizado por `@id_cliente` / `@id_canavial`) que gere um cenário rico e realista sem precisar de formulários:
+
+  * **1 amostra Controle** (`fk_insumo = NULL`) + **2 ou 3 tratamentos** (ex.: Nitrogênio, Fosfato, Potássio).
+
+  * **Múltiplos colmos** misturando cenários: colmos acima da meta, colmos abaixo da meta, colmos semeados (`simulado = 1`) e colmos ao vivo (`simulado = 0`, incluindo ao menos 1 recente e 1 silencioso para validar os KPIs).
+
+  * **Histórico de leituras** ao longo de vários dias do ciclo para formar curvas claras no gráfico de evolução, barras consistentes na comparação e métricas preenchidas na tabela-resumo (`alturaMin`, `alturaMax`, `ganhoSobreControle`, `cmPorDia`, `colmosNaMeta`).
+
+  * **Alertas variados** (`META_ATINGIDA`, `QUEDA_BRUSCA`, `SENSOR_SEM_LEITURA`) nos status `ABERTO` e `RESOLVIDO`.
+
+#### Etapa 5 — Validação Ponta a Ponta da Tela
+
+* Testar login com o usuário do cliente mockado.
+
+* Conferir todos os blocos da tela sem erros no console:
+
+  1. Seletor de canavial e badge de demonstração;
+
+  2. Os 4 cards de KPI;
+
+  3. Abas de gráficos (Evolução e Comparação);
+
+  4. Tabela-resumo por insumo;
+
+  5. Lista de alertas abertos e botão **Resolver** (respeitando permissão `ADMIN`/`GESTOR` vs. `ANALISTA`).

@@ -41,8 +41,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
             const kpis = await window.API.fetchKpis(canavial);
             document.getElementById('kpi-lider-name').textContent = (kpis.insumoLider && kpis.insumoLider.nome) ? kpis.insumoLider.nome : '—';
-            document.getElementById('kpi-lider-desc').textContent = kpis.insumoLider && kpis.insumoLider.ganhoCm ? `${kpis.insumoLider.ganhoCm} cm` : '';
+            if (kpis.insumoLider && kpis.insumoLider.semControle) {
+                document.getElementById('kpi-lider-desc').textContent = 'Sem amostra controle';
+            } else if (kpis.insumoLider && kpis.insumoLider.ganhoCm !== null && kpis.insumoLider.ganhoCm !== undefined) {
+                document.getElementById('kpi-lider-desc').textContent = `${kpis.insumoLider.ganhoCm} cm`;
+            } else {
+                document.getElementById('kpi-lider-desc').textContent = '';
+            }
             document.getElementById('kpi-colmos-meta').textContent = `${kpis.colmosNaMeta.atingiram || 0} de ${kpis.colmosNaMeta.total || 0}`;
+            const ganhoDesc = document.getElementById('kpi-ganho-desc');
+            if (ganhoDesc) ganhoDesc.textContent = 'atingiram a meta';
             document.getElementById('kpi-alertas').textContent = kpis.alertasAbertos || 0;
             document.getElementById('kpi-sensores').textContent = `${kpis.sensores.comLeituraRecente || 0} de ${kpis.sensores.total || 0}`;
             document.getElementById('badge-demo').style.display = kpis.temDadosSimulados ? 'inline-block' : 'none';
@@ -134,16 +142,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // carregar lista de canaviais e renderizar
+    const showNoData = () => {
+        const kpiLider = document.getElementById('kpi-lider-name');
+        if (kpiLider) kpiLider.textContent = '—';
+        const kpiGanhoDesc = document.getElementById('kpi-ganho-desc');
+        if (kpiGanhoDesc) kpiGanhoDesc.textContent = '';
+        const kpiColmos = document.getElementById('kpi-colmos-meta');
+        if (kpiColmos) kpiColmos.textContent = '—';
+        const kpiAlertas = document.getElementById('kpi-alertas');
+        if (kpiAlertas) kpiAlertas.textContent = '0';
+        const kpiSensores = document.getElementById('kpi-sensores');
+        if (kpiSensores) kpiSensores.textContent = '0';
+
+        const wrap = document.getElementById('resumo-table-wrap');
+        if (wrap) wrap.innerHTML = '<p class="resumo-loading">Sem dados para exibir.</p>';
+
+        const alerts = document.getElementById('alerts-list');
+        if (alerts) alerts.innerHTML = '<p class="resumo-loading">Sem alertas para exibir.</p>';
+
+        const badge = document.getElementById('badge-demo');
+        if (badge) badge.style.display = 'none';
+    };
+
     try {
         const canaviais = await window.API.fetchCanaviais();
         const selecionado = getCanavialFromUrl();
-        const idEscolhido = selecionado || (canaviais && canaviais.length ? canaviais[0].id : 1);
-        setCanavialSelect(canaviais, idEscolhido);
-        renderAll(idEscolhido);
+
+        const idExiste = (id) => (canaviais || []).some(c => Number(c.id) === Number(id));
+        const idEscolhido = (selecionado && idExiste(selecionado)) ? selecionado
+            : (canaviais && canaviais.length ? canaviais[0].id : null);
+
+        setCanavialSelect(canaviais || [], idEscolhido);
+
+        if (idEscolhido) {
+            renderAll(idEscolhido);
+        } else {
+            showNoData();
+        }
     } catch (e) {
-        // fallback: se der erro, tenta usar URL ou 1
-        const fallback = getCanavialFromUrl() || 1;
-        setCanavialSelect([{ id: fallback, nome: `Canavial ${fallback}` }], fallback);
-        renderAll(fallback);
+        // não renderiza com "id fixo" (evita 404/“Canavial não encontrado”)
+        const selecionado = getCanavialFromUrl();
+        if (selecionado) {
+            // ainda assim, só renderiza se existir no URL (melhor que default=1)
+            setCanavialSelect([{ id: selecionado, nome: `Canavial ${selecionado}` }], selecionado);
+            renderAll(selecionado);
+        } else {
+            showNoData();
+        }
     }
 });

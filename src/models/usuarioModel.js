@@ -8,7 +8,7 @@ async function gerarHash(senha) {
 }
 async function autenticar(email, senha) {
     var linhas = await database.executar(
-        "SELECT u.id, u.email, u.senhaHash, u.fk_cliente, c.razaoSocial AS nome FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ?",
+        "SELECT u.id, u.email, u.senhaHash, u.fk_cliente, u.perfil, c.razaoSocial AS nome FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ?",
         [email]
     );
     if (!linhas.length) return [];
@@ -21,9 +21,10 @@ async function autenticar(email, senha) {
     return [usuario];
 }
 
-async function cadastrar(nome, cnpj, email, senha, nomeUsuario) {
+async function cadastrar(nome, cnpj, email, senha, nomeUsuario, perfil) {
     var hash = await gerarHash(senha);
     var nomeFinalUsuario = nomeUsuario || nome;
+    var perfilFinal = perfil || 'ANALISTA';
     var conexao = await database.pool.getConnection();
     try {
         await conexao.beginTransaction();
@@ -32,8 +33,8 @@ async function cadastrar(nome, cnpj, email, senha, nomeUsuario) {
             [nome, cnpj]
         );
         var [usuario] = await conexao.execute(
-            "INSERT INTO usuario (fk_cliente, nome, email, senhaHash) VALUES (?, ?, ?, ?)",
-            [cliente.insertId, nomeFinalUsuario, email, hash]
+            "INSERT INTO usuario (fk_cliente, nome, email, senhaHash, perfil) VALUES (?, ?, ?, ?, ?)",
+            [cliente.insertId, nomeFinalUsuario, email, hash, perfilFinal]
         );
         await conexao.commit();
         return { id: usuario.insertId };

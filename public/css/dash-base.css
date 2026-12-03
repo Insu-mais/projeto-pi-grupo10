@@ -22,6 +22,9 @@ body { font-family: 'Inter', Arial, sans-serif; color: #16271d; background: #fff
 .user-header > img { width: 42px; height: 42px; object-fit: contain; }
 .nome-user-header h3 { margin: 0 0 3px; font-size: 13px; }
 .nome-user-header p { font-size: 11px; }
+.dash-user-pill { display:inline-flex; align-items:center; gap:8px; }
+.dash-user-pill .dash-user-perfil { display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px; background: rgba(7,249,162,.14); color:#126a47; font-weight:800; font-size:11px; border:1px solid rgba(7,249,162,.35); }
+.ola-header h2 span { color:#126a47; }
 .main { flex: 1; min-height: 0; width: 100%; max-width: 1650px; margin: 0 auto; padding: clamp(12px,2vh,24px) clamp(12px,2vw,30px) clamp(10px,2vh,22px); display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
 .main h1 { margin: 0 0 5px; font-size: clamp(20px,1.8vw,26px); line-height: 1.22; flex-shrink: 0; }
 .main > p { margin: 0; font-size: clamp(11px,1vw,13px); color: #66786f; line-height: 1.45; flex-shrink: 0; }

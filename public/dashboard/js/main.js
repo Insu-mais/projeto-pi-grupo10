@@ -2,6 +2,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ensure logged
     Auth.ensure();
 
+    // Repaginação do header: nome do usuário/cliente logado
+    try {
+        const u = window.Auth && window.Auth.getUser ? window.Auth.getUser() : null;
+        const nome = u && u.nome ? String(u.nome) : null;
+        const elNome = document.getElementById('dash-usuario-nome');
+        if (elNome && nome) elNome.textContent = nome;
+        const elCliente = document.getElementById('dash-usuario-cliente');
+        if (elCliente && nome) elCliente.textContent = nome;
+        const elPerfil = document.getElementById('dash-usuario-perfil');
+        const perfil = u && u.perfil ? String(u.perfil) : null;
+        if (elPerfil && perfil) elPerfil.textContent = perfil;
+    } catch (e) { }
+
     const params = new URLSearchParams(window.location.search);
     const getCanavialFromUrl = () => {
         const v = params.get('canavial');

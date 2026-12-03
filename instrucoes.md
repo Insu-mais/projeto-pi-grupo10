@@ -22,6 +22,10 @@ Entregar a **tela da dashboard (`dash-home.html`) 100% funcional, coerente e nav
 
    * Com o dataset mínimo inserido no MySQL, a tela já carrega dados reais ao selecionar o canavial.
 
+4. **Header do Dashboard (repaginação):**
+    * O header agora exibe o nome do cliente logado (campo `nome` do JWT) em `dash-home.html`, `dash-insumos.html` e páginas de detalhes (`dash-detalhesA/B/C`).
+    * `dash-home.html` atualiza via `public/dashboard/js/main.js`; as demais páginas atualizam via script lendo `localStorage.usuarioLogado`.
+
 ## 3) Entendimento e Ajuste das 4 KPIs na Tela
 
 Para que a dashboard faça sentido imediato para o usuário (analista/gestor) sem ambiguidades visuais, cada card cruza dados específicos e deve ter **título, valor e subtítulo alinhados**:

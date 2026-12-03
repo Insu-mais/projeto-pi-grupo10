@@ -37,6 +37,10 @@
         </div>
     </div>
 
+    <script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
+        data-base-url="https://jsd-widget.atlassian.com"
+        src="https://jsd-widget.atlassian.com/assets/embed.js"></script>
+
     <script>
         // Mostra ou oculta a senha do campo informado
         function alternarSenha(idCampo, botao) {
@@ -58,7 +62,7 @@
             let senha = ipt_senha.value;
             if (!email || !senha) return alert('Preencha e-mail e senha.');
             try {
-                let resposta = await fetch('/usuarios/autenticar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({emailServer:email, senhaServer:senha})});
+                let resposta = await fetch('/usuarios/autenticar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emailServer: email, senhaServer: senha }) });
                 let dados = await resposta.json();
                 if (!resposta.ok) return alert(dados.mensagem);
                 localStorage.setItem('usuarioLogado', JSON.stringify(dados));
@@ -67,4 +71,5 @@
         }
     </script>
 </body>
+
 </html>

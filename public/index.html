@@ -11,7 +11,8 @@
 
 <body>
 
-    <section class="inicio" id="inicio" style="background-image: url('/assets/fundo_canavial_escurecido.png');"> <!--Cria uma seção para separar os conteúdos e formar uma lading page-->
+    <section class="inicio" id="inicio" style="background-image: url('/assets/fundo_canavial_escurecido.png');">
+        <!--Cria uma seção para separar os conteúdos e formar uma lading page-->
 
         <div class="header">
             <img src="/assets/logo-insu-claro.png" alt="">
@@ -112,7 +113,8 @@
             <h1>Simule o potencial <br>da sua produção.</h1>
             <p>Use seus próprios números e calcule o potencial do seu <br>canavial. Vem pra Insu +</p>
             <p>O que a simulação considera:<br>• Área e quantidade de canas plantadas<br>• Tipo de insumo aplicado
-                <br>(Valores de crescimento<br>analisados por pesquisas da insu+)</p>
+                <br>(Valores de crescimento<br>analisados por pesquisas da insu+)
+            </p>
             <p>Fontes: Agrolink, SciELO e Quora.</p>
         </div>
 
@@ -150,7 +152,8 @@
                             <p>Utilizamos 1,2 kg por cana como estimativa simplificada do peso médio.</p>
 
                             <h3>Receita estimada</h3>
-                            <p>Valor de referência de R$ 107,00 por tonelada produzida, com base na cotação da cana-de-açúcar em São Paulo.</p>
+                            <p>Valor de referência de R$ 107,00 por tonelada produzida, com base na cotação da
+                                cana-de-açúcar em São Paulo.</p>
 
                             <h3>Custo dos insumos</h3>
                             <p>Valor ilustrativo de R$ 2.000,00 a cada 60 mil canas.</p>
@@ -242,7 +245,8 @@
         <section class="footer">
             <div class="posicao-footer">
                 <img src="/assets/logo-insu-claro.png" alt="">
-                <p class="p-grey">Tecnologia e inteligência de dados para uma produção de <br>cana-de-açúcar mais rentável, previsível
+                <p class="p-grey">Tecnologia e inteligência de dados para uma produção de <br>cana-de-açúcar mais
+                    rentável, previsível
                     e
                     sustentável.</p>
             </div>
@@ -265,63 +269,67 @@
     </footer>
 </body>
 
-    <script>
+<script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
+    data-base-url="https://jsd-widget.atlassian.com" src="https://jsd-widget.atlassian.com/assets/embed.js"></script>
 
-function calcular() {
-    let hectares = Number(document.getElementById('ipt_hectares').value);
-    let canas = Number(document.getElementById('ipt_qtd_canas').value);
-    let insumoEscolhido = document.getElementById('insumo_escolhido').value;
+<script>
 
-    let campoReceita = document.getElementById('lucro_sem_insumo');
-    let campoResultado = document.getElementById('lucro_com_insumo');
-    let campoVariacao = document.getElementById('ganho_porcentual');
+    function calcular() {
+        let hectares = Number(document.getElementById('ipt_hectares').value);
+        let canas = Number(document.getElementById('ipt_qtd_canas').value);
+        let insumoEscolhido = document.getElementById('insumo_escolhido').value;
 
-    if (hectares <= 0 || canas <= 0 || canas % 1 != 0 ||
-        isNaN(hectares) || isNaN(canas) || insumoEscolhido == '') {
+        let campoReceita = document.getElementById('lucro_sem_insumo');
+        let campoResultado = document.getElementById('lucro_com_insumo');
+        let campoVariacao = document.getElementById('ganho_porcentual');
 
-        campoReceita.innerHTML = '—';
-        campoResultado.innerHTML = '—';
-        campoVariacao.innerHTML = '—';
+        if (hectares <= 0 || canas <= 0 || canas % 1 != 0 ||
+            isNaN(hectares) || isNaN(canas) || insumoEscolhido == '') {
 
-        alert('Preencha os campos com valores válidos.');
-        return;
-    }
+            campoReceita.innerHTML = '—';
+            campoResultado.innerHTML = '—';
+            campoVariacao.innerHTML = '—';
 
-    let receitaSem = hectares * canas * 1.2 / 1000 * 107;
-    let proporcao = canas / 60000;
-    let ganho = 0;
-
-    if (insumoEscolhido == 'nitrogenio') {
-        ganho = 0.30 * proporcao;
-
-        if (ganho > 0.50) {
-            ganho = 0.50;
+            alert('Preencha os campos com valores válidos.');
+            return;
         }
 
-    } else if (insumoEscolhido == 'fosfato') {
-        ganho = 0.35;
+        let receitaSem = hectares * canas * 1.2 / 1000 * 107;
+        let proporcao = canas / 60000;
+        let ganho = 0;
 
-    } else if (insumoEscolhido == 'potassio') {
-        if (proporcao < 0.50) {
-            proporcao = 0.50;
+        if (insumoEscolhido == 'nitrogenio') {
+            ganho = 0.30 * proporcao;
+
+            if (ganho > 0.50) {
+                ganho = 0.50;
+            }
+
+        } else if (insumoEscolhido == 'fosfato') {
+            ganho = 0.35;
+
+        } else if (insumoEscolhido == 'potassio') {
+            if (proporcao < 0.50) {
+                proporcao = 0.50;
+            }
+
+            ganho = 0.30 / proporcao;
         }
+        let custo = hectares * (canas / 60000) * 2000;
+        let resultadoCom = receitaSem * (1 + ganho) - custo;
+        let variacao = (resultadoCom - receitaSem) / receitaSem * 100;
 
-        ganho = 0.30 / proporcao;
+        campoReceita.innerHTML = 'R$ ' + receitaSem.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        campoResultado.innerHTML = 'R$ ' + resultadoCom.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        campoVariacao.innerHTML = variacao.toFixed(2).replace('.', ',') + '%';
     }
-    let custo = hectares * (canas / 60000) * 2000;
-    let resultadoCom = receitaSem * (1 + ganho) - custo;
-    let variacao = (resultadoCom - receitaSem) / receitaSem * 100;
 
-    campoReceita.innerHTML = 'R$ ' + receitaSem.toLocaleString('pt-BR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
-    campoResultado.innerHTML = 'R$ ' + resultadoCom.toLocaleString('pt-BR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
-    campoVariacao.innerHTML = variacao.toFixed(2).replace('.', ',') + '%';
-}
+</script>
 
-    </script>
 </html>

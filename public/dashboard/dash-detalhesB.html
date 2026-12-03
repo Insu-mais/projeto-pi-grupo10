@@ -66,9 +66,12 @@
                 <p><a href="dash-insumos.html">← Voltar para a visão geral dos insumos</a></p>
 
                 <div class="abas-graficos" role="tablist" aria-label="Selecionar gráfico">
-                    <button type="button" class="aba-grafico" role="tab" aria-selected="true" data-abrir="crescimento" onclick="mostrarGrafico(this)">Crescimento</button>
-                    <button type="button" class="aba-grafico" role="tab" aria-selected="false" data-abrir="retorno" onclick="mostrarGrafico(this)">Custo e retorno</button>
-                    <button type="button" class="aba-grafico" role="tab" aria-selected="false" data-abrir="aplicacao" onclick="mostrarGrafico(this)">Aplicacoes</button>
+                    <button type="button" class="aba-grafico" role="tab" aria-selected="true" data-abrir="crescimento"
+                        onclick="mostrarGrafico(this)">Crescimento</button>
+                    <button type="button" class="aba-grafico" role="tab" aria-selected="false" data-abrir="retorno"
+                        onclick="mostrarGrafico(this)">Custo e retorno</button>
+                    <button type="button" class="aba-grafico" role="tab" aria-selected="false" data-abrir="aplicacao"
+                        onclick="mostrarGrafico(this)">Aplicacoes</button>
                 </div>
 
                 <div class="posicao-container-grafico">
@@ -76,7 +79,8 @@
                     <div class="coluna">
                         <div class="container-grafico alto painel-ativo" data-grafico="crescimento">
                             <h3>Como a altura evoluiu com o Insumo B</h3>
-                            <p class="subtitulo-grafico">Comparação mensal com o grupo de controle · altura em metros</p>
+                            <p class="subtitulo-grafico">Comparação mensal com o grupo de controle · altura em metros
+                            </p>
                             <div class="area-grafico">
                                 <canvas id="graficoCrescimento"></canvas>
                             </div>
@@ -97,7 +101,8 @@
                                     <span><i style="background:#16271d"></i>Custo</span>
                                     <span><i style="background:#07F9A2"></i>Retorno</span>
                                 </div>
-                                <p class="aviso-simulacao">Exemplo ilustrativo: retorno calculado a R$ 1.000 por metro adicional; não equivale a lucro real.</p>
+                                <p class="aviso-simulacao">Exemplo ilustrativo: retorno calculado a R$ 1.000 por metro
+                                    adicional; não equivale a lucro real.</p>
                             </div>
                         </div>
 
@@ -114,6 +119,10 @@
             </main>
         </div>
     </div>
+
+    <script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
+        data-base-url="https://jsd-widget.atlassian.com"
+        src="https://jsd-widget.atlassian.com/assets/embed.js"></script>
 
     <script>
         const dadosInsumos = {

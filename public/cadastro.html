@@ -53,6 +53,10 @@
         </div>
     </div>
 
+    <script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
+        data-base-url="https://jsd-widget.atlassian.com"
+        src="https://jsd-widget.atlassian.com/assets/embed.js"></script>
+
     <script>
         // elementos globais (mantém as variáveis ipt_... usadas originalmente)
         var ipt_nome = document.getElementById('ipt_nome');
@@ -137,7 +141,7 @@
             if (avaliarSenha(senha).nivel == 'fraca') return alert('Escolha uma senha mais forte.');
             if (senha !== ipt_senha_confirmacao.value) return alert('As senhas não coincidem.');
             try {
-                let resposta = await fetch('/usuarios/cadastrar', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({nomeServer:nome, cnpjServer:cnpj, emailServer:email, senhaServer:senha}) });
+                let resposta = await fetch('/usuarios/cadastrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nomeServer: nome, cnpjServer: cnpj, emailServer: email, senhaServer: senha }) });
                 let dados = await resposta.json();
                 if (!resposta.ok) return alert(dados.mensagem);
                 alert('Conta criada com sucesso!');
@@ -146,4 +150,5 @@
         }
     </script>
 </body>
+
 </html>

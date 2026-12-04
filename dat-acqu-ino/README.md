@@ -1,0 +1,11 @@
+# Data Acquino — demonstração com relógio acelerado
+
+O conjunto reservado de cada cliente é o único que usa Arduino (SENSOR_MODO=hibrido). Outros colmos cadastrados pela tela são simulados e crescem mesmo sem Arduino. O modo simulado permite testar também o reservado sem hardware. Colmos físicos antigos (simulado=0) são preservados e não recebem dados inventados. O conjunto reservado é protegido; outros canaviais, insumos, amostras e colmos são cadastrados em Gerenciamento.
+
+Cada rodada acontece após 60 segundos e registra um dia virtual por canavial que tiver leituras novas. A data física permanece em leitura.dtLeitura; sensor_dia guarda a data do cultivo simulado e sensor_relogio guarda o relógio persistente. Não avança durante desligamento. A primeira rodada corresponde ao dia inicial; 2 rodadas equivalem a 1 dia decorrido. O relógio é compartilhado por todos os colmos simulados de um canavial, permitindo comparação em datas comuns. Sem captura válida o conjunto reservado não insere leituras; os outros continuam.
+
+A primeira altura híbrida é baseada na leitura física; depois o Math.random acrescenta entre 0,6 e 1,8 cm por dia simulado na fase de crescimento, com desaceleração próxima ao teto de 350 cm (ou limite do sensor), sem regressão. Simulados começam entre 110 e 130 cm, ou abaixo se a referência física cadastrada for menor. Queda física gera QUEDA_ALTURA sem diminuir a altura demonstrativa. Referência incompatível recusa a leitura. Históricos anteriores acima de 350 cm não são reduzidos.
+
+Taxa ilustrativa de crescimento baseada em estudos de cana (https://doi.org/10.1590/0103-8478cr20190408), não previsão agronômica nem resultado de eficácia dos insumos. A escala acelerada é explicitamente demonstrativa.
+
+Instalação: execute a migração database/07_relogio_simulado.sql gerada pelo aplicador após 05/06 conforme sua versão. Execute npm install e npm install --prefix dat-acqu-ino. Configure SENSOR_MODO=hibrido, SENSOR_PORTA=COM3, SENSOR_ALTURA_CM=400 no .env da raiz (valores de exemplo, calibre de verdade). Em dois terminais execute npm start e npm start --prefix dat-acqu-ino. Para validar: npm test. Se a serial desconectar, reinicie o coletor para reconectar. Não publique .env.

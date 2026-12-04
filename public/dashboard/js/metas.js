@@ -10,8 +10,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const dias = s => s / 86400;
     const estado = { SEM_DADOS:'Leituras insuficientes ou desatualizadas', DENTRO:'Dentro do esperado', ABAIXO:'Abaixo do esperado', ACIMA:'Acima do esperado', ATINGIDA:'Meta atingida', ATINGIDA_NO_PRAZO:'Meta atingida no prazo', PRAZO_VENCIDO:'Prazo encerrado sem atingir a meta' };
     let versao = 0, painel = null, graficoMeta = null, graficoRitmo = null;
-    texto('dash-usuario-nome', usuario.nome || 'usuário');
-    texto('dash-usuario-cliente', usuario.nome || 'Cliente');
+    texto('dash-usuario-nome', usuario.nomeUsuario || usuario.nome || 'usuário');
+    texto('dash-usuario-cliente', usuario.razaoSocial || usuario.nome || 'Cliente');
     texto('dash-usuario-perfil', usuario.perfil || '—');
     $('sair').addEventListener('click', e => { e.preventDefault(); Auth.logout(); });
 
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const p = await request('/dashboard/tratamento?' + query);
             if (v !== versao) return;
             painel = p;
-            history.replaceState(null, '', '?' + query);
+            history.replaceState(null, '', '?' + query); Insu.nav($('select-canavial').value,$('select-tratamento').value);
             $('painel-meta').hidden = false;
             renderizar(p);
             status('');
@@ -65,20 +65,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         const m = p.metricas;
         texto('grupo-nome', `${p.grupo.insumo} · ${p.grupo.nome}`);
         texto('meta-contexto-texto', p.meta ? `Meta: ${fmt(m.alvo)} cm · prazo: ${p.meta.dataLimite.split('-').reverse().join('/')} · ${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente` : `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente · nenhuma meta vigente`);
-        $('badge-demo').hidden = !p.simulado;
+        $('badge-demo').hidden = !p.simulado; if(p.ultimaLeitura!==null&&p.ultimaLeitura!==undefined) $('meta-contexto-texto').textContent+=' · Última leitura: '+new Date(p.ultimaLeitura*1000).toLocaleString('pt-BR'); if(p.meta&&p.referencia>=p.meta.limite) $('meta-contexto-texto').textContent+=' · Retrato no fim do prazo';
         $('editar-meta').hidden = !p.podeEditar;
         texto('editar-meta', p.meta ? 'Nova meta' : 'Definir meta');
         texto('kpi-progresso', m && m.progresso !== null ? `${fmt(m.progresso)}%` : '—');
         const barra = m && m.progresso !== null ? Math.max(0, Math.min(100, m.progresso)) : 0;
-        $('progresso-barra').style.width = barra + '%'; $('progresso-trilho').setAttribute('aria-valuenow', barra);
+        $('progresso-barra').style.width = barra + '%'; $('progresso-trilho').setAttribute('aria-valuenow', barra); $('progresso-esperado').style.display=m?'block':'none'; $('progresso-esperado').style.left=(m?Math.max(0,Math.min(100,m.esperado)):0)+'%';
         texto('kpi-progresso-desc', !m ? 'Defina uma meta com prazo.' : `${estado[m.status]} · esperado: ${fmt(m.esperado)}%`);
         $('kpi-progresso-desc').classList.toggle('estado-alerta', Boolean(m && ['ABAIXO','PRAZO_VENCIDO','SEM_DADOS'].includes(m.status)));
         const ritmo = m ? m.ritmo : p.ritmoSemMeta;
         texto('kpi-ritmo', medida(ritmo,'cm/dia'));
         texto('kpi-ritmo-desc', m ? `Planejado: ${medida(m.necessario,'cm/dia')} · ${ritmo === null ? 'Aguardando 24 h e leituras válidas' : `${sinal((ritmo/m.necessario-1)*100)}% vs. planejado`}` : 'Média desde a primeira leitura disponível.');
+        // Tendência recente: somente intervalos observados na última semana, sem inventar leituras.
+        const ultimos=p.pontos.filter(x=>x.ts>=p.referencia-7*86400&&x.ts<=p.referencia);
+        if(ultimos.length>=2){const primeiro=ultimos[0],ultimo=ultimos.at(-1),duracao=(ultimo.ts-primeiro.ts)/86400;if(duracao>=1){const recente=(ultimo.altura-primeiro.altura)/duracao;$('kpi-ritmo-desc').textContent+=` · Recente (${fmt(duracao)} d): ${medida(recente,'cm/dia')}`;}}
         texto('kpi-ganho', p.ganhoSobreControle === null ? '—' : `${sinal(p.ganhoSobreControle)} cm`);
-        texto('kpi-ganho-desc', p.grupo.controle ? 'Grupo de referência' : p.ganhoSobreControle === null ? 'Controle comparável sem leituras suficientes.' : 'Diferença de altura média atual em relação ao controle.');
-        texto('kpi-alertas', p.alertas.length);
+        texto('kpi-ganho-desc', p.grupo.controle ? 'Grupo de referência' : p.ganhoSobreControle === null ? 'Exige meta e controle comparável com leituras inicial e final.' : 'Diferença de crescimento durante a meta.');
+        texto('kpi-alertas', p.alertas.length + (p.avisos||[]).length);
         const dados = [ ['Altura inicial', m ? medida(m.inicial,'cm') : '—'], ['Altura observada', medida(p.alturaAtual,'cm')], ['Altura desejada', m ? medida(m.alvo,'cm') : '—'], ['Prazo restante', m ? medida(m.restantes,'dias') : '—'], ['Ritmo necessário a partir de hoje', m ? medida(m.ritmoRestante,'cm/dia') : '—'], ['Altura projetada no prazo', m ? medida(m.projetada,'cm') : '—'], ['Cobertura de leituras', `${p.cobertura.medidos} de ${p.cobertura.total}`], ['Tipo de dados', p.simulado ? 'Simulados' : 'Físicos'] ];
         $('resumo-meta-dados').replaceChildren();
         for (const [nome,valor] of dados) { const div = document.createElement('div'); const label = document.createElement('small'); label.textContent = nome; const strong = document.createElement('strong'); strong.textContent = valor; div.append(label,strong); $('resumo-meta-dados').append(div); }
@@ -90,7 +93,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     function renderAlertas(p) {
         const lista = $('alertas-meta'); lista.replaceChildren();
-        if (!p.alertas.length) { lista.textContent = 'Nenhum alerta registrado para este grupo.'; return; }
+        if (!p.alertas.length && !(p.avisos||[]).length) { lista.textContent = 'Nenhuma ocorrência para este grupo.'; return; }
+        for (const aviso of p.avisos||[]) { const div=document.createElement('div'); div.className='alerta-meta-item'; const t=document.createElement('p'); t.textContent=aviso+' (aviso calculado, não persistido)'; div.append(t); lista.append(div); }
         for (const a of p.alertas) {
             const div = document.createElement('div'); div.className = 'alerta-meta-item';
             const info = document.createElement('div'); const h = document.createElement('strong'); h.textContent = a.tipo;
@@ -142,4 +146,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         const lista=await request('/canaviais'); preencher($('select-canavial'),lista,c=>c.nome,qs.get('canavial'));
         if(lista.length) await carregarGrupos(qs.get('amostra')); else status('Nenhum canavial cadastrado para este cliente.');
     } catch(e){ status(e.message,true); }
+    setInterval(()=>{if(!document.hidden && $('form-meta').hidden && !$('atualizar').disabled && $('select-tratamento').value) carregarPainel();},60000);
 });

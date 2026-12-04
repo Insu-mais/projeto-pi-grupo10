@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/dash-base.css">
+    
+    <link rel="stylesheet" href="../css/dash-metas.css">
+    <link rel="stylesheet" href="../css/dash-final.css">
+    <title>Insu+ | Gerenciamento</title>
+    <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
+    <script src="/vendor/chart.js"></script>
+</head>
+<body>
+    <div class="posicao-side-bar-e-header">
+        <aside class="side-bar">
+            <img src="../assets/logo-insu-claro.png" alt="Insu+ LOGO">
+            <div class="posicao-side-bar">
+                <div class="row-side-bar">
+                    <img src="../assets/icone-home.png" alt="">
+                    <a data-nav="dash-home.html" href="dash-home.html">VISÃO GERAL</a>
+                </div>
+                <div class="row-side-bar">
+                    <img src="../assets/icone-cana-de-acucar.png" alt="">
+                    <a data-nav="dash-insumos.html" href="dash-insumos.html">INSUMOS</a>
+                </div>
+                <div class="row-side-bar selecionado"><img src="../assets/icone-configuracao.png" alt=""><a data-nav="dash-gerenciamento.html" href="dash-gerenciamento.html">GERENCIAMENTO</a></div>
+                <div class="row-side-bar">
+                    <img src="../assets/icone-suporte.svg" alt="">
+                    <a data-nav="dash-suporte.html" href="dash-suporte.html">SUPORTE</a>
+                </div>
+                <div class="row-side-bar">
+                    <img src="../assets/icone-sair.png" alt="">
+                    <a id="sair" href="../index.html">SAIR</a>
+                </div>
+            </div>
+        </aside>
+        <div class="posicao-header-main">
+            <header class="header">
+                <div class="ola-header">
+                    <h2>Olá, <span id="dash-usuario-nome">usuário</span></h2>
+                    <p>Acompanhe o desenvolvimento do seu canavial.</p>
+                </div>
+                <div class="user-header">
+                    <img src="../assets/user-conta.png" alt="Conta">
+                    <div class="nome-user-header">
+                        <h3 id="dash-usuario-cliente">Cliente</h3>
+                        <div class="dash-user-pill"><span id="dash-usuario-perfil" class="dash-user-perfil">—</span></div>
+                    </div>
+                </div>
+            </header>
+            <main class="main final-main">
+<h1>Gerenciamento</h1><p class="sub">Organize os elementos monitorados pela Insu+.</p><div class="final-card final-tabs" id="abas" role="tablist"></div><p id="status" class="final-status" role="status"></p><div class="final-grid three" id="kpis"></div><section class="final-card"><div class="final-actions" style="justify-content:space-between"><h2 id="titulo">Registros</h2><button id="novo" hidden>Novo registro</button></div><form id="form" class="final-form" hidden><div id="campos" style="display:contents"></div><div class="final-actions"><button type="submit" id="salvar">Salvar</button><button type="button" id="cancelar" class="secondary">Cancelar</button></div></form><div class="final-table" id="tabela"></div></section>
+            </main>
+        </div>
+    </div>
+    <script src="./js/auth.js"></script>
+    <script src="./js/final-comum.js"></script>
+    <script src="./js/gerenciamento-final.js"></script>
+</body>
+</html>

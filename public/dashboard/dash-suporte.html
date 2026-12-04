@@ -7,15 +7,17 @@
     <link rel="shortcut icon" href="/assets/logo-insu-escuro.png" type="image/png">
     <link rel="stylesheet" href="../css/dash-base.css">
     <link rel="stylesheet" href="../css/suporte.css">
+    <link rel="stylesheet" href="../css/dash-final.css">
 </head>
 <body class="suporte-dashboard">
     <div class="posicao-side-bar-e-header">
         <aside class="side-bar">
             <img src="../assets/logo-insu-claro.png" alt="Insu+ LOGO">
             <div class="posicao-side-bar">
-                <div class="row-side-bar"><img src="../assets/icone-home.png" alt=""><a href="dash-home.html">VISÃO GERAL</a></div>
-                <div class="row-side-bar"><img src="../assets/icone-cana-de-acucar.png" alt=""><a href="dash-insumos.html">INSUMOS</a></div>
-                <div class="row-side-bar selecionado"><img src="../assets/icone-suporte.png" alt=""><a href="dash-suporte.html" aria-current="page">SUPORTE</a></div>
+                <div class="row-side-bar"><img src="../assets/icone-home.png" alt=""><a data-nav="dash-home.html" href="dash-home.html">VISÃO GERAL</a></div>
+                <div class="row-side-bar"><img src="../assets/icone-cana-de-acucar.png" alt=""><a data-nav="dash-insumos.html" href="dash-insumos.html">INSUMOS</a></div>
+                <div class="row-side-bar"><img src="../assets/icone-configuracao.png" alt=""><a data-nav="dash-gerenciamento.html" href="dash-gerenciamento.html">GERENCIAMENTO</a></div>
+                <div class="row-side-bar selecionado"><img src="../assets/icone-suporte.svg" alt=""><a data-nav="dash-suporte.html" href="dash-suporte.html" aria-current="page">SUPORTE</a></div>
                 <div class="row-side-bar"><img src="../assets/icone-sair.png" alt=""><a id="sair" href="../index.html">SAIR</a></div>
             </div>
         </aside>
@@ -56,15 +58,16 @@
         </div>
         <div class="suporte-acoes">
             <a class="suporte-botao" href="../suporte.html" target="_blank" rel="noopener noreferrer">ABRIR FORMULÁRIO <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></svg></a>
-            <a class="suporte-voltar" href="dash-home.html">Voltar à visão geral</a>
+            <a class="suporte-voltar" data-nav="dash-home.html" href="dash-home.html">Voltar à visão geral</a>
         </div>
-        <p class="suporte-nota">O formulário abre em uma nova aba e pode exigir login no Jira. Não envie senhas ou credenciais.</p>
+        <p class="suporte-nota">O formulário abre em uma nova aba. Não envie senhas ou credenciais.</p>
     </section>
 </section>
             </main>
         </div>
     </div>
     <script src="./js/auth.js"></script>
+    <script src="./js/final-comum.js"></script>
     <script src="./js/suporte.js"></script>
 </body>
 </html>

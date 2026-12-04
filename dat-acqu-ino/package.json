@@ -1,0 +1,11 @@
+{
+  "name": "insu-data-acquino",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "serialport": "^10.4.0"
+  }
+}

@@ -1,5 +1,6 @@
 var database = require("../database/config");
 var crypto = require("crypto");
+var sensorDemo = require("./sensorDemoModel");
 var scrypt = require("util").promisify(crypto.scrypt);
 async function gerarHash(senha) {
     var salt = crypto.randomBytes(16).toString("hex");
@@ -8,7 +9,7 @@ async function gerarHash(senha) {
 }
 async function autenticar(email, senha) {
     var linhas = await database.executar(
-        "SELECT u.id, u.email, u.senhaHash, u.fk_cliente, u.perfil, c.razaoSocial AS nome FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ?",
+        "SELECT u.id, u.email, u.senhaHash, u.fk_cliente, u.perfil, c.razaoSocial AS nome FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ? AND u.ativo=1 AND c.ativo=1",
         [email]
     );
     if (!linhas.length) return [];
@@ -36,6 +37,7 @@ async function cadastrar(nome, cnpj, email, senha, nomeUsuario, perfil) {
             "INSERT INTO usuario (fk_cliente, nome, email, senhaHash, perfil) VALUES (?, ?, ?, ?, ?)",
             [cliente.insertId, nomeFinalUsuario, email, hash, perfilFinal]
         );
+        await sensorDemo.provisionar(conexao, cliente.insertId);
         await conexao.commit();
         return { id: usuario.insertId };
     } catch (erro) {
@@ -46,8 +48,4 @@ async function cadastrar(nome, cnpj, email, senha, nomeUsuario, perfil) {
     }
 }
 
-module.exports = {
-    autenticar,
-    cadastrar,
-    gerarHash
-};
+module.exports = { autenticar, cadastrar, gerarHash };

@@ -1,17 +1,15 @@
-var jwt = require('jsonwebtoken');
-// Middleware simples para validar JWT e popular req.usuario
-// Se não houver token, responde 401
-module.exports = function (req, res, next) {
-    var auth = req.headers['authorization'] || req.headers['Authorization'];
-    if (!auth || typeof auth !== 'string' || !auth.startsWith('Bearer ')) return res.status(401).json({ mensagem: 'Token ausente' });
-    var token = auth.split(' ')[1];
+const jwt = require('jsonwebtoken');
+const db = require('../database/config');
+module.exports = async function (req, res, next) {
+    const auth = req.headers.authorization;
+    if (typeof auth !== 'string' || !auth.startsWith('Bearer ')) return res.status(401).json({ mensagem: 'Token ausente' });
+    let payload;
+    try { payload = jwt.verify(auth.slice(7), process.env.JWT_SECRET, { algorithms: ['HS256'] }); }
+    catch { return res.status(401).json({ mensagem: 'Token inválido' }); }
+    if (!Number.isSafeInteger(Number(payload.idUsuario)) || !Number.isSafeInteger(Number(payload.idCliente)) || Number(payload.idUsuario)<=0 || Number(payload.idCliente)<=0) return res.status(401).json({ mensagem: 'Sessão inválida' });
     try {
-        var secret = process.env.JWT_SECRET || 'insup-secret-dev';
-        var payload = jwt.verify(token, secret);
-        // Esperamos payload com { idUsuario, idCliente, nome, perfil? }
-        req.usuario = payload;
-        return next();
-    } catch (err) {
-        return res.status(401).json({ mensagem: 'Token inválido' });
-    }
+        const [u] = await db.executar('SELECT u.id AS idUsuario, u.fk_cliente AS idCliente, u.nome, u.perfil FROM usuario u JOIN cliente c ON c.id=u.fk_cliente WHERE u.id=? AND u.fk_cliente=? AND u.ativo=1 AND c.ativo=1',[payload.idUsuario,payload.idCliente]);
+        if (!u) return res.status(401).json({ mensagem: 'Conta inativa ou inexistente' });
+        req.usuario=u; return next();
+    } catch(e) { console.error(e.code || e.message);return res.status(503).json({ mensagem: 'Não foi possível validar a sessão.' }); }
 };

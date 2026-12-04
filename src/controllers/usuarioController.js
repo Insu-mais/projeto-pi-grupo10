@@ -12,7 +12,7 @@ async function autenticar(req, res) {
         var usuarios = await usuarioModel.autenticar(email.trim().toLowerCase(), senha);
         if (!usuarios.length) return res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
         var usuario = usuarios[0];
-        var secret = process.env.JWT_SECRET || 'insup-secret-dev';
+        var secret = process.env.JWT_SECRET;
         var payload = { idUsuario: usuario.id, idCliente: usuario.fk_cliente, nome: usuario.nome, perfil: usuario.perfil };
         var token = jwt.sign(payload, secret, { expiresIn: process.env.JWT_EXPIRES || '8h' });
         usuario.token = token;
@@ -23,10 +23,7 @@ async function autenticar(req, res) {
 async function cadastrar(req, res) {
     var { nomeServer: nome, cnpjServer: cnpj, emailServer: email, senhaServer: senha } = req.body || {};
     if (typeof nome !== "string" || !nome.trim() || nome.trim().length > 100 || typeof cnpj !== "string" || !/^\d{14}$/.test(cnpj) || typeof email !== "string" || email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof senha !== "string" || senha.length < 8 || senha.length > 256) return res.status(400).json({ mensagem: "Informe razão social, CNPJ de 14 dígitos, e-mail válido e senha de 8 a 256 caracteres." });
-    try {
-        // Criador da conta (cadastro público) vira ADMIN explicitamente
-        return res.status(201).json(await usuarioModel.cadastrar(nome.trim(), cnpj, email.trim().toLowerCase(), senha, null, 'ADMIN'));
-    }
+    try { return res.status(201).json(await usuarioModel.cadastrar(nome.trim(), cnpj, email.trim().toLowerCase(), senha, null, 'ADMIN')); }
     catch (erro) { return erroBanco(res, erro); }
 }
 module.exports = { autenticar, cadastrar };

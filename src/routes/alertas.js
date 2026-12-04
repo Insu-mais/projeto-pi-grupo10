@@ -1,9 +1,1 @@
-var express = require('express');
-var router = express.Router();
-var alertaController = require('../controllers/alertaController');
-var auth = require('../middleware/auth');
-
-router.get('/', auth, alertaController.listar);
-router.patch('/:id/resolver', auth, alertaController.resolver);
-
-module.exports = router;
+const router=require('express').Router(),auth=require('../middleware/auth'),controller=require('../controllers/alertaController');router.get('/',auth,controller.listar);router.patch('/:id/resolver',auth,controller.resolver);module.exports=router;

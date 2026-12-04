@@ -36,19 +36,16 @@ async function amostraDoCliente(q, req, bloquear = false) {
 
 const tratamentos = proteger(async (req, res) => {
     if (!idValido(req.query.canavial)) throw erro(400, 'Informe o canavial.');
-    const rows = await executar(`SELECT a.id, a.nome AS amostra, a.fk_insumo AS idInsumo,
-        IFNULL(i.nome, 'Grupo de controle') AS insumo
-        FROM amostra a JOIN canavial ca ON ca.id = a.fk_canavial
-        LEFT JOIN insumo i ON i.id = a.fk_insumo
-        WHERE ca.id = ? AND ca.fk_cliente = ? AND ca.ativo = 1
-          AND (a.fk_insumo IS NULL OR (i.fk_cliente = ca.fk_cliente AND i.ativo = 1))
-        ORDER BY a.fk_insumo IS NULL, i.nome, a.id`, [Number(req.query.canavial), req.usuario.idCliente]);
+    const rows = await executar(`SELECT idAmostra AS id, amostra, idInsumo, insumo
+        FROM vw_dash_tratamentos
+        WHERE idCanavial = ? AND idCliente = ? AND insumoAtivo = 1
+        ORDER BY idInsumo IS NULL, insumo, idAmostra`, [Number(req.query.canavial), req.usuario.idCliente]);
     // ID da amostra, não do insumo: diferencia experimentos do mesmo produto.
     return res.json(rows);
 });
 
-async function agoraBanco(q) {
-    const r = await q('SELECT UNIX_TIMESTAMP(NOW()) AS agora');
+async function agoraBanco(q, amostra, simulado) {
+    const r = await q(`SELECT UNIX_TIMESTAMP(COALESCE(r.diaAtual,NOW())) AS agora FROM amostra a LEFT JOIN sensor_relogio r ON r.fk_canavial=a.fk_canavial AND ?=1 WHERE a.id=?`, [simulado,amostra]);
     return Number(r[0].agora);
 }
 
@@ -59,10 +56,10 @@ async function modo(q, amostra) {
 
 async function ultimas(q, amostra, simulado, ref, metaId = null) {
     // LEFT JOIN mantém colmos sem leitura, para medir cobertura corretamente.
-    return q(`SELECT c.id, l.altura, UNIX_TIMESTAMP(l.dtLeitura) AS ts, c.ativo
+    return q(`SELECT c.id, l.altura, UNIX_TIMESTAMP(l.dtLeitura) AS ts, c.ativo, CASE WHEN l.acelerado=1 THEN TIMESTAMPDIFF(SECOND,l.dtReal,NOW()) ELSE NULL END AS idadeSegundos
         FROM colmo c
-        LEFT JOIN leitura l ON l.id = (
-            SELECT l2.id FROM leitura l2 WHERE l2.fk_colmo = c.id
+        LEFT JOIN vw_leitura_relogio l ON l.id = (
+            SELECT l2.id FROM vw_leitura_relogio l2 WHERE l2.fk_colmo = c.id
               AND l2.dtLeitura <= FROM_UNIXTIME(?)
             ORDER BY l2.dtLeitura DESC, l2.id DESC LIMIT 1
         )
@@ -71,7 +68,7 @@ async function ultimas(q, amostra, simulado, ref, metaId = null) {
             SELECT 1 FROM meta_colmo mc WHERE mc.fk_meta = ? AND mc.fk_colmo = c.id
         )) ORDER BY c.id`, [ref, amostra, simulado, metaId, metaId]);
 }
-const recentes = (rows, ref) => rows.filter(r => r.altura !== null && r.ts !== null && Number(r.ts) >= ref - SILENCIO && Number(r.ts) <= ref && Number(r.altura) >= 0);
+const recentes = (rows, ref) => rows.filter(r => r.altura !== null && r.ts !== null && (r.idadeSegundos == null ? Number(r.ts) >= ref - SILENCIO : Number(r.idadeSegundos) >= 0 && Number(r.idadeSegundos) <= SILENCIO) && Number(r.ts) <= ref && Number(r.altura) >= 0);
 
 const cadastrarMeta = proteger(async (req, res) => {
     if (!podeEditar(req.usuario) || !idValido(req.usuario.idUsuario)) throw erro(403, 'Somente ADMIN e GESTOR podem cadastrar metas.');
@@ -85,11 +82,11 @@ const cadastrarMeta = proteger(async (req, res) => {
         await conn.beginTransaction();
         const q = deConexao(conn);
         const a = await amostraDoCliente(q, req, true);
-        const agora = await agoraBanco(q);
+        const simulado = await modo(q, a.id);
+        const agora = await agoraBanco(q, a.id, simulado);
         const limite = await q("SELECT UNIX_TIMESTAMP(CONCAT(?, ' 23:59:59')) AS limite", [data]);
         const prazo = Number(limite[0].limite);
         if (!prazo || prazo - agora < DIA) throw erro(400, 'O prazo precisa ser de pelo menos 24 horas.');
-        const simulado = await modo(q, a.id);
         const colmos = await ultimas(q, a.id, simulado, agora);
         const validos = recentes(colmos, agora);
         if (!colmos.length || validos.length !== colmos.length) throw erro(409, 'Todos os colmos do grupo precisam de uma leitura recente para iniciar a meta.');
@@ -107,69 +104,93 @@ const cadastrarMeta = proteger(async (req, res) => {
     finally { conn.release(); }
 });
 
-async function historico(q, a, simulado, inicio, ref, metaId, total) {
-    if (!total) return [];
-    const rows = await q(`WITH porDia AS (
-        SELECT c.id, l.altura, UNIX_TIMESTAMP(l.dtLeitura) AS ts,
-            DATE(l.dtLeitura) AS dia,
-            ROW_NUMBER() OVER (PARTITION BY c.id, DATE(l.dtLeitura) ORDER BY l.dtLeitura DESC, l.id DESC) AS ordem
-        FROM leitura l JOIN colmo c ON c.id = l.fk_colmo
-        WHERE c.fk_amostra = ? AND c.simulado = ?
-            AND l.dtLeitura BETWEEN FROM_UNIXTIME(?) AND FROM_UNIXTIME(?)
-            AND l.altura >= 0
-            AND ((? IS NULL AND c.ativo = 1) OR EXISTS (
-                SELECT 1 FROM meta_colmo mc WHERE mc.fk_meta = ? AND mc.fk_colmo = c.id
-            ))
-        ) SELECT MAX(ts) AS ts, AVG(altura) AS altura, COUNT(*) AS medidos
-        FROM porDia WHERE ordem = 1 GROUP BY dia ORDER BY dia`, [a.id, simulado, inicio, ref, metaId, metaId]);
-    // Não tratar ausência de medições como zero nem mudar silenciosamente o grupo.
-    return rows.filter(r => Number(r.medidos) === total).map(r => ({ ts: Number(r.ts), altura: Number(r.altura) }));
-}
-
+// A consulta ao painel utiliza as views da migração SQL. O cadastro da meta
+// permanece transacional e consulta as tabelas diretamente para validar a coorte.
+const numero = v => v === null || v === undefined ? null : Number(v);
 const painel = proteger(async (req, res) => {
-    const a = await amostraDoCliente(executar, req);
-    const agora = await agoraBanco(executar);
-    const metas = await executar(`SELECT id, alturaInicial, alturaMeta, simulado,
-        UNIX_TIMESTAMP(dtInicio) AS inicio, UNIX_TIMESTAMP(dtLimite) AS limite,
-        DATE_FORMAT(dtLimite, '%Y-%m-%d') AS dataLimite
-        FROM meta WHERE fk_amostra = ? AND status = 'VIGENTE'`, [a.id]);
-    const meta = metas[0] || null;
-    const simulado = meta ? Number(meta.simulado) : await modo(executar, a.id);
-    // Avaliar o cumprimento até o prazo; não contar crescimento posterior como sucesso no prazo.
-    const ref = meta ? Math.min(agora, Number(meta.limite)) : agora;
-    const colmos = await ultimas(executar, a.id, simulado, ref, meta ? meta.id : null);
-    const validos = recentes(colmos, ref);
-    const atual = colmos.length && validos.length === colmos.length ? media(validos.map(r => r.altura)) : null;
-    const ciclo = await executar('SELECT UNIX_TIMESTAMP(dtCicloInit) AS inicio FROM amostra WHERE id = ?', [a.id]);
-    const inicio = meta ? Number(meta.inicio) : Number(ciclo[0].inicio);
-    let pontos = await historico(executar, a, simulado, inicio, ref, meta ? meta.id : null, colmos.length);
-    if (meta) pontos = [{ ts: inicio, altura: Number(meta.alturaInicial) }, ...pontos.filter(p => p.ts > inicio)];
-    // A leitura do momento é exibida apenas se todos os colmos tiverem cobertura.
-    if (atual !== null && (!pontos.length || pontos[pontos.length-1].ts < ref)) {
-        const ts = Math.max(...validos.map(r => Number(r.ts)));
-        if (!pontos.length || ts > pontos[pontos.length-1].ts) pontos.push({ ts, altura: atual });
+    if (!idValido(req.query.canavial) || !idValido(req.query.amostra)) {
+        throw erro(400, 'Informe canavial e tratamento válidos.');
     }
-    const metricas = calcular(meta, atual, agora, ref);
-    const intervalosMedidos = intervalos(pontos);
-    const ritmoSemMeta = !meta && atual !== null && pontos.length > 1 && ref - pontos[0].ts >= DIA
-        ? (atual - pontos[0].altura) / ((ref - pontos[0].ts) / DIA) : null;
-    // Controles do mesmo canavial, data de início do ciclo e tipo de dado.
-    const controles = a.fk_insumo === null ? [] : await executar(`SELECT c.id, l.altura, UNIX_TIMESTAMP(l.dtLeitura) AS ts
-        FROM colmo c JOIN amostra am ON am.id = c.fk_amostra
-        LEFT JOIN leitura l ON l.id = (SELECT l2.id FROM leitura l2 WHERE l2.fk_colmo = c.id
-            AND l2.dtLeitura <= FROM_UNIXTIME(?) ORDER BY l2.dtLeitura DESC, l2.id DESC LIMIT 1)
-        WHERE am.fk_canavial = ? AND am.fk_insumo IS NULL
-            AND am.dtCicloInit = (SELECT dtCicloInit FROM amostra WHERE id = ?)
-            AND c.ativo = 1 AND c.simulado = ?`, [ref, a.fk_canavial, a.id, simulado]);
-    const ctrlValidos = recentes(controles, ref);
-    const controle = controles.length && ctrlValidos.length === controles.length ? media(ctrlValidos.map(r => r.altura)) : null;
-    const alertas = await executar(`SELECT al.id, al.tipo, al.mensagem, al.dtGerado, c.identificacao
-        FROM alerta al JOIN colmo c ON c.id = al.fk_colmo
-        WHERE c.fk_amostra = ? AND al.status = 'ABERTO' ORDER BY al.dtGerado DESC`, [a.id]);
-    return res.json({ grupo: { id: a.id, nome: a.nome, insumo: a.insumo, controle: a.fk_insumo === null },
-        meta: meta ? { id: meta.id, dataLimite: meta.dataLimite, inicio: Number(meta.inicio), limite: Number(meta.limite) } : null,
-        metricas, alturaAtual: atual, ritmoSemMeta, ganhoSobreControle: atual === null || controle === null ? null : atual - controle,
-        cobertura: { medidos: validos.length, total: colmos.length }, simulado: Boolean(simulado), referencia: ref,
-        pontos, intervalos: intervalosMedidos, alertas, podeEditar: podeEditar(req.usuario) });
+    const args = [req.usuario.idCliente, Number(req.query.canavial), Number(req.query.amostra)];
+    const filtro = 'WHERE idCliente = ? AND idCanavial = ? AND idAmostra = ?';
+    // Snapshot consistente das tabelas durante a leitura do painel.
+    const conn = await database.pool.getConnection();
+    try {
+        await conn.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        await conn.beginTransaction();
+        const q = deConexao(conn);
+        const [k] = await q(`SELECT *, UNIX_TIMESTAMP(agora) AS agoraTs,
+            UNIX_TIMESTAMP(referencia) AS refTs, UNIX_TIMESTAMP(dtInicio) AS inicioTs,
+            UNIX_TIMESTAMP(dtLimite) AS limiteTs, DATE_FORMAT(dtLimite, '%Y-%m-%d') AS dataLimite,
+            (SELECT UNIX_TIMESTAMP(r.diaAtual) FROM sensor_relogio r WHERE r.fk_canavial=vw_dash_kpis.idCanavial AND vw_dash_kpis.simulado=1) AS diaVirtual,
+            (SELECT sd.fk_colmo FROM sensor_demo sd JOIN colmo c ON c.id=sd.fk_colmo WHERE sd.fk_cliente=vw_dash_kpis.idCliente AND c.fk_amostra=vw_dash_kpis.idAmostra) AS sensorDemoColmo,
+            (SELECT sd.ultimaOrigem FROM sensor_demo sd JOIN colmo c ON c.id=sd.fk_colmo WHERE sd.fk_cliente=vw_dash_kpis.idCliente AND c.fk_amostra=vw_dash_kpis.idAmostra) AS sensorOrigem
+            FROM vw_dash_kpis ${filtro}`, args);
+        if (!k) throw erro(404, 'Tratamento não encontrado neste canavial.');
+        const agora = Number(k.agoraTs), ref = Number(k.refTs);
+        const meta = k.idMeta === null ? null : { id: k.idMeta, alturaInicial: k.alturaInicial,
+            alturaMeta: k.alturaMeta, inicio: Number(k.inicioTs), limite: Number(k.limiteTs) };
+        const total = Number(k.totalColmos);
+        const colmos = await q(`SELECT idColmo AS id, altura, ts, tsReal, idadeSegundos FROM vw_dash_ultimas_leituras ${filtro}`, args);
+        const validos = recentes(colmos, ref);
+        const atual = total > 0 && validos.length === total && Number(k.colmosValidos) === total
+            && numero(k.idadeMaxSegundos) !== null && Number(k.idadeMaxSegundos) <= SILENCIO
+            ? numero(k.alturaAtual) : null;
+        const historico = await q(`SELECT ts, alturaMedia AS altura FROM vw_dash_evolucao ${filtro}
+            AND ts <= ? ORDER BY ts`, [...args, ref]);
+        const pontos = historico.map(p => ({ ts: Number(p.ts), altura: Number(p.altura) }));
+        const barras = await q(`SELECT inicio, fim, dias, ritmo FROM vw_dash_ritmo_diario ${filtro}
+            AND fim <= ? ORDER BY fim`, [...args, ref]);
+        const intervalosMedidos = barras.map(b => ({ inicio: Number(b.inicio), fim: Number(b.fim),
+            dias: Number(b.dias), ritmo: Number(b.ritmo) }));
+        // A view fornece os pontos diários; acrescente o snapshot atual, se novo.
+        if (atual !== null) {
+            const ts = Math.max(...validos.map(r => Number(r.ts)));
+            const anterior = pontos[pontos.length - 1];
+            if (!anterior || ts > anterior.ts) {
+                const ponto = { ts, altura: atual };
+                if (anterior) intervalosMedidos.push(...intervalos([anterior, ponto]));
+                pontos.push(ponto);
+            }
+        }
+        const metricas = calcular(meta, atual, agora, ref);
+        // Use as fórmulas da view, respeitando a cobertura e SILENCIO_MIN.
+        // A função pura mantém as regras de classificação e projeção da API.
+        if (metricas) {
+            metricas.esperado = numero(k.progressoEsperado);
+            metricas.necessario = numero(k.ritmoPlanejado);
+            if (atual !== null) {
+                metricas.progresso = numero(k.progressoMeta);
+                metricas.ritmo = numero(k.ritmoDiario);
+                metricas.desvio = metricas.progresso - metricas.esperado;
+            }
+        }
+        const ritmoSemMeta = !meta && atual !== null && pontos.length > 1 && ref - pontos[0].ts >= DIA
+            ? (atual - pontos[0].altura) / ((ref - pontos[0].ts) / DIA) : null;
+        const controleValido = numero(k.alturaControle) !== null && numero(k.controleIdadeMaxSegundos) !== null
+            && Number(k.controleIdadeMaxSegundos) <= SILENCIO && numero(k.alturaControleInicial)!==null
+            && numero(k.controleInicialIdadeSegundos)!==null && Number(k.controleInicialIdadeSegundos)<=SILENCIO;
+        const alertas = await q(`SELECT id, tipo, mensagem, dtGerado, identificacao
+            FROM vw_dash_alertas ${filtro} ORDER BY dtGerado DESC`, args);
+        const sensorPontos = k.sensorDemoColmo ? (await q(`SELECT UNIX_TIMESTAMP(l.dtLeitura) AS ts, UNIX_TIMESTAMP(l.dtReal) AS tsReal, l.altura, l.distancia, sc.alturaReal, sc.origem, sc.crescimentoAcumulado
+          FROM vw_dash_tratamentos t JOIN sensor_demo sd ON sd.fk_cliente=t.idCliente JOIN colmo c ON c.id=sd.fk_colmo AND c.fk_amostra=t.idAmostra
+          JOIN vw_leitura_relogio l ON l.fk_colmo=c.id LEFT JOIN sensor_demo_captura sc ON sc.fk_leitura=l.id
+          WHERE t.idCliente=? AND t.idCanavial=? AND t.idAmostra=? AND l.dtLeitura<=FROM_UNIXTIME(?)
+          ORDER BY l.dtLeitura DESC,l.id DESC LIMIT 60`,[...args,agora])).reverse().map(l=>({ts:Number(l.ts),tsReal:Number(l.tsReal),altura:Number(l.altura),distancia:Number(l.distancia),alturaReal:numero(l.alturaReal),origem:l.origem||null,crescimentoAcumulado:numero(l.crescimentoAcumulado)})) : null;
+        const alturaSensorAtual = sensorPontos?.length && Number(k.idadeMaxSegundos)<=SILENCIO ? sensorPontos.at(-1).altura : null;
+        const avisos=[];
+        if(total===0||validos.length<total)avisos.push('Cobertura de leituras insuficiente na referência.');
+        if(metricas?.status==='ABAIXO')avisos.push('Crescimento abaixo do planejamento.');
+        if(metricas?.status==='PRAZO_VENCIDO')avisos.push('Prazo encerrado sem atingir a meta.');
+        if(metricas?.projetada!=null&&metricas.restantes>0&&metricas.projetada<metricas.alvo)avisos.push('Projeção abaixo da altura desejada.');
+        await conn.commit();
+        return res.json({ grupo: { id: k.idAmostra, nome: k.amostra, insumo: k.insumo, controle: k.idInsumo === null },
+            meta: meta ? { id: meta.id, dataLimite: k.dataLimite, inicio: meta.inicio, limite: meta.limite } : null,
+            metricas, alturaAtual: atual, ritmoSemMeta,
+            ganhoSobreControle: atual === null || !controleValido ? null : numero(k.ganhoSobreControle),
+            cobertura: { medidos: validos.length, total }, simulado: Boolean(Number(k.simulado)), referencia: ref,
+            pontos, acelerado:k.diaVirtual!=null, diaVirtual:numero(k.diaVirtual), ultimaLeituraReal:colmos.some(c=>c.tsReal!=null)?Math.max(...colmos.filter(c=>c.tsReal!=null).map(c=>Number(c.tsReal))):null, sensorDemo:Boolean(k.sensorDemoColmo),sensorOrigem:k.sensorOrigem||null,sensorPontos,alturaSensorAtual, intervalos: intervalosMedidos, alertas, avisos, ultimaLeitura: numero(k.ultimaLeituraTs), podeEditar: podeEditar(req.usuario) });
+    } catch (e) { await conn.rollback(); throw e; }
+    finally { conn.release(); }
 });
 module.exports = { tratamentos, painel, cadastrarMeta };

@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/dash-base.css">
-    <link rel="stylesheet" href="../css/dash-home.css">
     <link rel="stylesheet" href="../css/dash-metas.css">
+    <link rel="stylesheet" href="../css/dash-final.css">
     <title>Insu+ | Visão geral</title>
     <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="/vendor/chart.js"></script>
 </head>
 <body>
     <div class="posicao-side-bar-e-header">
@@ -17,15 +17,16 @@
             <div class="posicao-side-bar">
                 <div class="row-side-bar selecionado">
                     <img src="../assets/icone-home.png" alt="">
-                    <a href="dash-home.html">VISÃO GERAL</a>
+                    <a data-nav="dash-home.html" href="dash-home.html">VISÃO GERAL</a>
                 </div>
                 <div class="row-side-bar">
                     <img src="../assets/icone-cana-de-acucar.png" alt="">
-                    <a href="dash-insumos.html">INSUMOS</a>
+                    <a data-nav="dash-insumos.html" href="dash-insumos.html">INSUMOS</a>
                 </div>
+                <div class="row-side-bar"><img src="../assets/icone-configuracao.png" alt=""><a data-nav="dash-gerenciamento.html" href="dash-gerenciamento.html">GERENCIAMENTO</a></div>
                 <div class="row-side-bar">
-                    <img src="../assets/icone-suporte.png" alt="">
-                    <a href="dash-suporte.html">SUPORTE</a>
+                    <img src="../assets/icone-suporte.svg" alt="">
+                    <a data-nav="dash-suporte.html" href="dash-suporte.html">SUPORTE</a>
                 </div>
                 <div class="row-side-bar">
                     <img src="../assets/icone-sair.png" alt="">
@@ -47,12 +48,7 @@
                     </div>
                 </div>
             </header>
-<<<<<<< HEAD
-
-            <main class="main">
-=======
             <main class="main dash-metas">
->>>>>>> 3f13ff747a058be73aaf56855da31103c3e991e7
                 <h1>Visão geral do canavial</h1>
                 <p>Selecione o tratamento para acompanhar seu crescimento e o cumprimento da meta.</p>
                 <section class="filtros-meta" aria-label="Filtros da dashboard">
@@ -64,9 +60,33 @@
                 <div id="painel-meta" hidden>
                     <section class="meta-contexto">
                         <div><strong id="grupo-nome">—</strong><p id="meta-contexto-texto">—</p></div>
-                        <div><span id="badge-demo" class="selo-demo" hidden>Dados de demonstração</span> <button id="editar-meta" class="botao-meta" type="button" hidden>Definir meta</button></div>
+                        <div><span id="badge-demo" class="selo-demo" hidden>Dados de demonstração</span> </div>
                     </section>
-                    <form id="form-meta" class="form-meta" hidden>
+                    <div class="posicao-container-kpi">
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/crescimento.png" alt=""><h4>Progresso da meta</h4></div>
+                            <span id="kpi-progresso">—</span>
+                            <div class="progresso-trilho" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progresso-trilho"><div id="progresso-barra"></div><div id="progresso-esperado" aria-hidden="true"></div></div>
+                            <p id="kpi-progresso-desc">—</p>
+                        </div>
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/crescimento.png" alt=""><h4>Ritmo de crescimento diário</h4></div>
+                            <span id="kpi-ritmo">—</span><p id="kpi-ritmo-desc">—</p>
+                        </div>
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/insumo.png" alt=""><h4 id="kpi-ganho-titulo">Ganho sobre o controle</h4></div>
+                            <span id="kpi-ganho">—</span><p id="kpi-ganho-desc">—</p>
+                        </div>
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/insumo.png" alt=""><h4>Alertas e avisos</h4></div>
+                            <span id="kpi-alertas">—</span><p>Ocorrências do grupo selecionado</p>
+                        </div>
+                    </div>
+                    <section class="graficos-meta">
+                        <div class="grafico-meta"><h3 id="grafico-meta-titulo">Evolução da meta</h3><p id="grafico-meta-subtitulo">Altura medida, planejada e projetada (cm)</p><button id="alternar-graficos-sensor" class="botao-meta secundario" type="button" hidden>Ver evolução da meta</button><div class="canvas-meta"><canvas id="grafico-meta" role="img" aria-label="Evolução da altura do tratamento"></canvas></div><p id="grafico-meta-msg"></p></div>
+                        <div class="grafico-meta"><h3 id="grafico-ritmo-titulo">Ritmo de crescimento</h3><p id="grafico-ritmo-subtitulo">Média em cm/dia entre medições disponíveis</p><div class="canvas-meta"><canvas id="grafico-ritmo" role="img" aria-label="Ritmo de crescimento do tratamento"></canvas></div><p id="grafico-ritmo-msg"></p></div>
+                    </section>
+                    <section class="resumo-meta"><div class="final-actions" style="justify-content:space-between"><h3>Resumo da meta</h3><button id="editar-meta" class="botao-meta" type="button" hidden>Definir meta</button></div>                    <form id="form-meta" class="form-meta" hidden>
                         <h3>Definir meta do tratamento</h3>
                         <p>A altura inicial é calculada automaticamente pelas últimas leituras válidas. Uma nova meta substitui a vigente, preservando o histórico no banco.</p>
                         <div class="filtros-meta">
@@ -77,196 +97,15 @@
                         </div>
                         <p id="mensagem-form" role="status" aria-live="polite"></p>
                     </form>
-                    <div class="posicao-container-kpi">
-                        <div class="container-kpi">
-                            <div class="row-kpi"><img src="../assets/crescimento.png" alt=""><h4>Progresso da meta</h4></div>
-                            <span id="kpi-progresso">—</span>
-                            <div class="progresso-trilho" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progresso-trilho"><div id="progresso-barra"></div></div>
-                            <p id="kpi-progresso-desc">—</p>
-                        </div>
-                        <div class="container-kpi">
-                            <div class="row-kpi"><img src="../assets/crescimento.png" alt=""><h4>Ritmo de crescimento diário</h4></div>
-                            <span id="kpi-ritmo">—</span><p id="kpi-ritmo-desc">—</p>
-                        </div>
-                        <div class="container-kpi">
-                            <div class="row-kpi"><img src="../assets/insumo.png" alt=""><h4>Ganho sobre o controle</h4></div>
-                            <span id="kpi-ganho">—</span><p id="kpi-ganho-desc">—</p>
-                        </div>
-                        <div class="container-kpi">
-                            <div class="row-kpi"><img src="../assets/insumo.png" alt=""><h4>Alertas abertos</h4></div>
-                            <span id="kpi-alertas">—</span><p>Ocorrências do grupo selecionado</p>
-                        </div>
-                    </div>
-                    <section class="graficos-meta">
-                        <div class="grafico-meta"><h3>Evolução da meta</h3><p>Altura observada, planejada e projetada (cm)</p><div class="canvas-meta"><canvas id="grafico-meta" role="img" aria-label="Evolução da altura do tratamento"></canvas></div><p id="grafico-meta-msg"></p></div>
-                        <div class="grafico-meta"><h3>Ritmo de crescimento</h3><p>Média em cm/dia entre medições disponíveis</p><div class="canvas-meta"><canvas id="grafico-ritmo" role="img" aria-label="Ritmo de crescimento do tratamento"></canvas></div><p id="grafico-ritmo-msg"></p></div>
-                    </section>
-                    <section class="resumo-meta"><h3>Resumo do tratamento</h3><div id="resumo-meta-dados" class="resumo-meta-grid"></div><p id="situacao-meta" class="mensagem-meta" role="status"></p></section>
-                    <section class="resumo-meta"><h3>Alertas do tratamento</h3><div id="alertas-meta"></div></section>
+<div id="resumo-meta-dados" class="resumo-meta-grid"></div><p id="situacao-meta" class="mensagem-meta" role="status"></p></section>
+                    <p id="conclusao-meta" class="conclusao-dash" role="status"></p><section class="resumo-meta"><h3>Alertas do tratamento</h3><div id="alertas-meta"></div></section>
                 </div>
-<<<<<<< HEAD
-
-                <div class="abas-graficos" role="tablist" aria-label="Selecionar gráfico">
-                    <button type="button" class="aba-grafico" role="tab" aria-selected="true" data-abrir="evolucao"
-                        onclick="mostrarGrafico(this)">Evolução</button>
-                    <button type="button" class="aba-grafico" role="tab" aria-selected="false" data-abrir="comparacao"
-                        onclick="mostrarGrafico(this)">Comparação</button>
-                </div>
-
-                <div class="posicao-container-grafico">
-                    <div class="container-grafico painel-ativo" data-grafico="evolucao">
-                        <h3>Como a altura da cana evoluiu ao longo dos meses</h3>
-                        <p class="subtitulo-grafico">Altura média de janeiro a junho (cm) · dados simulados</p>
-                        <div class="area-grafico"><canvas id="grafico-produtividade"
-                                aria-label="Evolução mensal da altura por tratamento"></canvas></div>
-                        <p class="conclusao-grafico">O Insumo A encerrou junho com a maior altura: 142 cm.</p>
-                    </div>
-
-                    <div class="container-grafico" data-grafico="comparacao">
-                        <h3>Qual tratamento apresentou maior altura final</h3>
-                        <p class="subtitulo-grafico">Altura média em junho (cm) · dados simulados</p>
-                        <div class="area-grafico"><canvas id="grafico-colmo"
-                                aria-label="Altura final em centímetros por tratamento"></canvas></div>
-                        <p class="conclusao-grafico">Insumo A: 28,4 cm a mais que o controle.</p>
-                    </div>
-                </div>
-
-            </main>
-        </div>
-    </div>
-
-    <!-- <script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
-        data-base-url="https://jsd-widget.atlassian.com"
-        src="https://jsd-widget.atlassian.com/assets/embed.js"></script> -->
-
-    <script>
-
-        const ctx = document.getElementById('grafico-colmo');
-
-        const labels = ['Controle', 'Insumo A', 'Insumo B', 'Insumo C'];
-        const data = {
-            labels: labels,
-            datasets: [{
-                label: 'Altura média em junho',
-                data: [113.6, 142, 125, 130],
-                backgroundColor: ['#084925', '#07F9A2', '#56B788', '#9DDCBF'],
-                borderWidth: 0
-            }]
-        };
-
-        const config = {
-            type: 'bar',
-            data: data,
-            options: {
-                maintainAspectRatio: false,
-                plugins: { tooltip: { callbacks: { label: function (item) { return item.dataset.label + ': ' + item.parsed.y + ' cm'; } } } },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: { display: true, text: 'Altura (cm)' }
-                    }
-                }
-            }
-        };
-
-        new Chart(ctx, config);
-
-        const ctx2 = document.getElementById('grafico-produtividade');
-
-        const labels2 = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'];
-        const data2 = {
-            labels: labels2,
-            datasets: [
-                {
-                    label: 'Sem insumo (controle)',
-                    data: [12, 30, 51, 76, 99, 113.6],
-                    fill: false,
-                    borderColor: '#084925',
-                    tension: 0.1
-                },
-                {
-                    label: 'Insumo A',
-                    data: [12, 35, 62, 92, 119, 142],
-                    fill: false,
-                    borderColor: '#07B875',
-                    tension: 0.1
-                },
-                {
-                    label: 'Insumo B',
-                    data: [12, 32, 56, 82, 105, 125],
-                    fill: false,
-                    borderColor: '#56B788',
-                    tension: 0.1
-                },
-                {
-                    label: 'Insumo C',
-                    data: [12, 33, 59, 86, 109, 130],
-                    fill: false,
-                    borderColor: '#9DDCBF',
-                    tension: 0.1
-                }
-            ]
-        };
-
-        const config2 = {
-            type: 'line',
-            data: data2,
-            options: {
-                maintainAspectRatio: false,
-                plugins: { tooltip: { callbacks: { label: function (item) { return item.dataset.label + ': ' + item.parsed.y + ' cm'; } } } },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: { display: true, text: 'Altura (cm)' }
-                    }
-                }
-            }
-        };
-
-        new Chart(ctx2, config2);
-
-        // KPIs calculadas com os mesmos dados dos graficos.
-        let alturasFinais = [142, 125, 130];
-        let nomesInsumos = ['Insumo A', 'Insumo B', 'Insumo C'];
-        let maior = 0;
-        let menor = 0;
-        for (let i = 1; i < alturasFinais.length; i++) {
-            if (alturasFinais[i] > alturasFinais[maior]) maior = i;
-            if (alturasFinais[i] < alturasFinais[menor]) menor = i;
-        }
-        document.getElementById('kpi-diferenca').textContent =
-            (alturasFinais[maior] - alturasFinais[menor]).toLocaleString('pt-BR') + ' cm';
-        document.getElementById('kpi-diferenca-descricao').textContent =
-            nomesInsumos[maior] + ' vs. ' + nomesInsumos[menor] + ' em junho';
-
-        let maiorGanho = 0;
-        let mesPico = 1;
-        let insumoPico = '';
-        for (let i = 0; i < data2.datasets.length; i++) {
-            let serie = data2.datasets[i];
-            for (let j = 1; j < serie.data.length; j++) {
-                let ganho = serie.data[j] - serie.data[j - 1];
-                if (ganho > maiorGanho) {
-                    maiorGanho = ganho;
-                    mesPico = j;
-                    insumoPico = serie.label;
-                }
-            }
-        }
-        document.getElementById('kpi-pico').textContent = '+' + maiorGanho.toLocaleString('pt-BR') + ' cm';
-        document.getElementById('kpi-pico-descricao').textContent =
-            insumoPico + ', de ' + labels2[mesPico - 1] + ' a ' + labels2[mesPico];
-    </script>
-    <script src="./dash-telas.js"></script>
-</body>
-
-</html>
-=======
             </main>
         </div>
     </div>
     <script src="./js/auth.js"></script>
+    <script src="./js/final-comum.js"></script>
+    <script src="./js/conclusoes.js"></script>
     <script src="./js/metas.js"></script>
 </body>
 </html>
->>>>>>> 3f13ff747a058be73aaf56855da31103c3e991e7

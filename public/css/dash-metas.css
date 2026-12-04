@@ -34,3 +34,4 @@
 .dash-metas .alerta-meta-item small { color: #617469; }
 @media(max-width: 1050px) { .dash-metas .posicao-container-kpi, .dash-metas .resumo-meta-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .dash-metas .graficos-meta { grid-template-columns: 1fr; } }
 @media(max-width: 640px) { .dash-metas .posicao-container-kpi, .dash-metas .resumo-meta-grid { grid-template-columns: 1fr; } .dash-metas .canvas-meta { height: 245px; } }
+.dash-metas .container-kpi{display:flex;flex-direction:column;padding:12px;gap:6px}.dash-metas .row-kpi{display:flex;align-items:center;gap:8px}.dash-metas .row-kpi h4{margin:0}.dash-metas .container-kpi>span{font-weight:800;color:#176945}.dash-metas .container-kpi p{margin:0}

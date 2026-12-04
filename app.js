@@ -1,53 +1,9 @@
-//var ambiente_processo = 'producao';
-var ambiente_processo = 'desenvolvimento';
-
-var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
-// Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
-// A sintaxe do operador ternário é: condição ? valor_se_verdadeiro : valor_se_falso
-
-require("dotenv").config({ path: require("path").join(__dirname, caminho_env) });
-
-var express = require("express");
-var cors = require("cors");
-var path = require("path");
-var PORTA_APP = process.env.APP_PORT;
-var HOST_APP = process.env.APP_HOST;
-
-var app = express();
-
-var indexRouter = require("./src/routes/index");
-var usuarioRouter = require("./src/routes/usuarios");
-var dashboardRouter = require("./src/routes/dashboard");
-var alertasRouter = require("./src/routes/alertas");
-var canaviaisRouter = require("./src/routes/canaviais");
-var serviceDeskRouter = require("./src/routes/serviceDesk");
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-// Serve somente os arquivos públicos do projeto.
-app.use(cors());
-app.use(express.static(path.join(__dirname, "public")));
-
-app.use("/", indexRouter);
-app.use("/usuarios", usuarioRouter);
-app.use("/dashboard", dashboardRouter);
-app.use("/alertas", alertasRouter);
-app.use("/canaviais", canaviaisRouter);
-app.use("/serviceDesk", serviceDeskRouter);
-
-app.listen(PORTA_APP, function () {
-    console.log(`
-    ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  
-    ##   ##  ##       ##  ##            ## ##     ####      ##      ####             ##  ##     ##         ##  
-    ##   ##  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##        ##   
-    ## # ##  ####     #####    ######   ##  ##   ######     ##     ######   ######   ##  ##     ##       ##    
-    #######  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##      ##     
-    ### ###  ##       ##  ##            ## ##    ##  ##     ##     ##  ##             ####      ##     ##      
-    ##   ##  ######   #####             ####     ##  ##     ##     ##  ##              ##      ####    ######  
-    \n\n\n                                                                                                 
-    Servidor do seu site já está rodando! Acesse o caminho a seguir para visualizar .: http://${HOST_APP}:${PORTA_APP} :. \n\n
-    Você está rodando sua aplicação em ambiente de .:${process.env.AMBIENTE_PROCESSO}:. \n\n
-    \tSe .:desenvolvimento:. você está se conectando ao banco local. \n\n
-    \tSe .:producao:. você está se conectando ao banco remoto. \n\n
-    \t\tPara alterar o ambiente, comente ou descomente as linhas 1 ou 2 no arquivo 'app.js'\n\n`);
-});
+const path=require('node:path');
+const env=require('dotenv').config({path:path.join(__dirname,'.env')});
+if(env.error)throw new Error('Crie .env a partir de .env.example.');
+if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Error('Configure JWT_SECRET com no mínimo 32 caracteres.');
+const express=require('express'),cors=require('cors'),app=express();
+app.use(express.json());app.use(express.urlencoded({extended:false}));app.use(cors());app.use(express.static(path.join(__dirname,'public')));
+app.get('/vendor/chart.js',(req,res)=>res.sendFile(path.join(path.dirname(require.resolve('chart.js')),'chart.umd.js')));
+app.use('/',require('./src/routes/index'));app.use('/usuarios',require('./src/routes/usuarios'));app.use('/dashboard',require('./src/routes/dashboard'));app.use('/alertas',require('./src/routes/alertas'));app.use('/canaviais',require('./src/routes/canaviais'));app.use('/serviceDesk',require('./src/routes/serviceDesk'));
+app.listen(Number(process.env.APP_PORT||3333),process.env.APP_HOST||'localhost',()=>console.log('Insu+ disponível em http://'+(process.env.APP_HOST||'localhost')+':'+(process.env.APP_PORT||3333)));

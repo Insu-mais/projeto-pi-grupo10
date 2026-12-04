@@ -3,8 +3,8 @@ document.addEventListener('DOMContentLoaded', function () {
         window.location.href = '../login.html';
         return;
     }
-    var usuario = window.Auth.getUser() || {};
-    document.getElementById('suporte-cliente').textContent = usuario.nome || 'Cliente';
+    var usuario = window.Auth.getUser() || {}; if(window.Insu) Insu.session();
+    document.getElementById('suporte-cliente').textContent = usuario.razaoSocial || usuario.nome || 'Cliente';
     document.getElementById('suporte-perfil').textContent = usuario.perfil || '—';
     document.getElementById('suporte-restrito').hidden = false;
     document.getElementById('sair').addEventListener('click', function (event) {

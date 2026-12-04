@@ -41,8 +41,7 @@ app.use("/dashboard", dashboardRouter);
 app.use("/alertas", alertasRouter);
 app.use("/canaviais", canaviaisRouter);
 
-app.listen(PORTA_APP, function () {
-    console.log(`
+app.listen(PORTA_APP, HOST_APP, function () {    console.log(`
     ##   ##  ######   #####             ####       ##     ######     ##              ##  ##    ####    ######  
     ##   ##  ##       ##  ##            ## ##     ####      ##      ####             ##  ##     ##         ##  
     ##   ##  ##       ##  ##            ##  ##   ##  ##     ##     ##  ##            ##  ##     ##        ##   

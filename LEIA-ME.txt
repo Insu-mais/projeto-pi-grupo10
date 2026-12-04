@@ -1,0 +1,26 @@
+INSU+ — RELÓGIO DE CULTIVO SIMULADO | Branch Arnold
+
+1. Pare site e Data Acquino. Faça backup do banco e do repositório.
+2. Se você ainda NÃO instalou a versão sem regressão, use APENAS UM dos aplicadores anteriores (incluídos):
+   - Arnold original: aplicar-sensor.cjs
+   - Primeira integração: atualizar-sensor-hibrido.cjs
+   - Versão híbrida antes da proteção contra regressão: atualizar-crescimento.cjs
+   Em cada caso, execute primeiro com --check na raiz do clone e só depois sem --check.
+   Se já estiver na versão sem regressão, pule essa etapa.
+3. Na raiz do projeto, pelo CMD:
+   node "C:\caminho\atualizar-relogio.cjs" --check
+   node "C:\caminho\atualizar-relogio.cjs"
+   Não execute o segundo comando se o primeiro falhar.
+4. Na VM, execute os scripts pendentes, em ordem:
+   database/05_sensor_demo.sql (se ainda não tiver integração)
+   database/06_sensor_crescimento.sql (se a primeira integração já existir mas não a híbrida)
+   database/07_relogio_simulado.sql (obrigatório para a nova versão; gerado pelo aplicador)
+   Exemplo na raiz do clone na VM: sudo mysql < database/07_relogio_simulado.sql
+5. npm install; npm install --prefix dat-acqu-ino; npm test.
+6. No .env da raiz: SENSOR_MODO=hibrido, SENSOR_PORTA=COM3, SENSOR_ALTURA_CM=400 (calibre de acordo com o hardware).
+7. Dois terminais: npm start e npm start --prefix dat-acqu-ino.
+
+1 minuto de coleta = 1 dia de cultivo simulado. A data física continua na leitura; o relógio separado alimenta as views e a dashboard. A primeira coleta é dia inicial e a seguinte é dia 1. O conjunto reservado de cada cliente usa Arduino; qualquer novo colmo cadastrado é 100% simulado. Colmos físicos antigos não são convertidos automaticamente para preservar registros. Use um novo colmo para experimentar. Insumos sem amostras/colmos não geram leituras. A coleta física demonstrativa é replicada apenas ao conjunto reservado de cada cliente, como na versão anterior. Não misture isto com dados agronômicos reais.
+O teto padrão é 350 cm, limitado pela referência física; ao chegar nele estabiliza. Não há simulação de aumento indefinido. Não há reescrita retroativa de datas de leituras anteriores. Para obter uma série limpa, crie nova conta e novos tratamentos.
+
+Commit remoto não realizado. Teste o MySQL da VM, Arduino e dashboard no ambiente final antes de apresentar.

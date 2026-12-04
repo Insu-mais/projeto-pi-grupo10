@@ -1,11 +1,14 @@
-// var ambiente_processo = 'producao';
-var ambiente_processo = 'desenvolvimento';
+var caminho_env = '.env';
 
-var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
-// Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
-// A sintaxe do operador ternário é: condição ? valor_se_verdadeiro : valor_se_falso
+var resultadoEnv = require("dotenv").config({
+    path: require("path").join(__dirname, caminho_env)
+});
 
-require("dotenv").config({ path: require("path").join(__dirname, caminho_env) });
+if (resultadoEnv.error) {
+    console.error("Erro ao carregar o arquivo .env");
+    console.error(resultadoEnv.error.message);
+    process.exit(1);
+}
 
 var express = require("express");
 var cors = require("cors");

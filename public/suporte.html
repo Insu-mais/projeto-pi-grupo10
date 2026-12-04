@@ -1,64 +1,268 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Insu+ | Central de suporte</title>
-    <link rel="shortcut icon" href="/assets/logo-insu-escuro.png" type="image/png">
-    <link rel="stylesheet" href="/css/suporte.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suporte | Insu+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 4%;
+      min-height: 100vh;
+      width: 100%;
+      background-color: #eef6f1;
+      font-family: "Inter", sans-serif;
+      color: #10271d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .barra-voltar {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .btn-voltar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 45px;
+      padding: 0 22px;
+      background-color: #07F9A2;
+      color: black;
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 35px;
+      transition: 0.3s;
+    }
+
+    .btn-voltar:hover {
+      background-color: #A1E53B;
+    }
+
+    .card-suporte {
+      width: 100%;
+      max-width: 640px;
+      background-color: white;
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .topo-card {
+      border-left: 3px solid #00efa3;
+      padding-left: 16px;
+      margin-bottom: 28px;
+    }
+
+    .topo-card .tag {
+      margin: 0 0 6px 0;
+      color: #91C148;
+      font-size: 14px;
+      font-weight: bolder;
+    }
+
+    .topo-card h1 {
+      margin: 0 0 8px 0;
+      color: #10271d;
+      font-size: 40px;
+      font-weight: normal;
+      line-height: 1.1;
+    }
+
+    .topo-card .descricao-topo {
+      margin: 0;
+      color: rgb(127, 126, 126);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    #ticketForm {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .grupo-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px;
+      border: 1px solid rgba(129, 129, 129, 0.55);
+      border-radius: 15px;
+      background-color: white;
+      transition: border-color 0.25s ease;
+    }
+
+    .grupo-campo:focus-within {
+      border-color: #07F9A2;
+    }
+
+    .grupo-campo label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #10271d;
+    }
+
+    #ticketForm input,
+    #ticketForm textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      color: #10271d;
+    }
+
+    #ticketForm input::placeholder,
+    #ticketForm textarea::placeholder {
+      color: rgb(155, 155, 155);
+    }
+
+    #ticketForm textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    #ticketForm button[type="submit"] {
+      margin-top: 8px;
+      height: 55px;
+      width: 100%;
+      background-color: #07F9A2;
+      color: black;
+      border: none;
+      border-radius: 35px;
+      font-family: "Inter", sans-serif;
+      font-size: 14px;
+      font-weight: bolder;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #ticketForm button[type="submit"]:hover {
+      background-color: #A1E53B;
+    }
+
+    #ticketForm button[type="submit"]:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin: 20px 0 0 0;
+      padding: 14px 18px;
+      border-radius: 15px;
+      background-color: #eef6f1;
+      color: #0b1d15;
+      font-size: 15px;
+      font-weight: 600;
+      display: none;
+    }
+
+    #status:not(:empty) {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 24px 4%;
+      }
+
+      .card-suporte {
+        padding: 28px 20px;
+      }
+
+      .topo-card h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
 </head>
-<body class="suporte-publico">
-    <header class="suporte-topo">
-        <a href="/index.html" aria-label="Insu+ início"><img src="/assets/logo-insu-claro.png" alt="Insu+"></a>
-        <nav aria-label="Navegação principal">
-            <a href="/index.html">INÍCIO</a>
-            <a href="/index.html#desafio">PROJETO</a>
-            <a href="/index.html#solucao">COMO FUNCIONA</a>
-            <a href="/index.html#valores">VALORES</a>
-            <a class="suporte-entrar" href="/login.html">ENTRAR</a>
-        </nav>
-    </header>
-    <main>
-<section class="suporte-conteudo" aria-labelledby="titulo-suporte">
-    <div class="suporte-intro">
-        <p class="suporte-chamada">CENTRAL DE SUPORTE</p>
-        <h1 id="titulo-suporte">Como podemos ajudar?</h1>
-        <p>Conte com a equipe Insu+ para esclarecer dúvidas, solucionar problemas e compartilhar sugestões.</p>
+<body>
+
+  <div class="barra-voltar">
+    <a href="../index.html" class="btn-voltar">Voltar ao início</a>
+  </div>
+
+  <main class="card-suporte">
+    <div class="topo-card">
+      <p class="tag">INSU+ SUPORTE</p>
+      <h1>Central de Chamados</h1>
+      <p class="descricao-topo">Envie sua dúvida ou solicitação para a equipe do Insu+.</p>
     </div>
-    <div class="suporte-temas" aria-label="Tipos de atendimento">
-            <article class="suporte-tema">
-                <div class="suporte-tema-topo"><span>01</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12H3v6h4v-6H4m16 0h1v6h-4v-6h3m0 6c0 2-2 3-5 3h-3"/></svg></div>
-                <h3>Suporte técnico</h3>
-                <p>Problemas de acesso, sensores ou funcionamento da plataforma.</p>
-            </article>
-            <article class="suporte-tema">
-                <div class="suporte-tema-topo"><span>02</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1.1.8-1.6 1.3-1.6 2.6m0 3.5h.01"/></svg></div>
-                <h3>Dúvidas</h3>
-                <p>Orientações sobre a dashboard e os recursos da Insu+.</p>
-            </article>
-            <article class="suporte-tema">
-                <div class="suporte-tema-topo"><span>03</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7z"/></svg></div>
-                <h3>Sugestões</h3>
-                <p>Envie ideias para melhorar a plataforma e a experiência de uso.</p>
-            </article>
-    </div>
-    <section class="suporte-card" aria-labelledby="titulo-chamado">
-        <div class="suporte-card-texto">
-            <p class="suporte-chamada">ATENDIMENTO INSU+</p>
-            <h2 id="titulo-chamado">Abra uma solicitação</h2>
-            <p>Descreva o que aconteceu no formulário de atendimento. Sua solicitação será encaminhada à equipe pelo Jira.</p>
-        </div>
-        <div class="suporte-acoes">
-            <a class="suporte-botao" href="https://insumaiss.atlassian.net/jira/software/form/61bee00b-878a-4e2a-9a09-1fd30079e55d?atlOrigin=eyJpIjoiZGQ1MTdhZDQ0NDg3NDY4ZGE5NTcwNjg1ODRhMDlhMTAiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">ABRIR FORMULÁRIO <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></svg></a>
-            <a class="suporte-voltar" href="/index.html">Voltar ao início</a>
-        </div>
-        <p class="suporte-nota">O formulário abre em uma nova aba e pode exigir login no Jira. Não envie senhas ou credenciais.</p>
-    </section>
-</section>
-    </main>
-    <footer class="suporte-rodape">
-        <div><img src="/assets/logo-insu-claro.png" alt="Insu+"><p>Tecnologia e inteligência de dados para o campo.</p></div>
-        <div><strong>CONTATO</strong><p>contato@insumais.com.br</p><p>São Paulo · SP</p><a href="/suporte.html" aria-current="page">Central de suporte</a></div>
-    </footer>
+
+    <form id="ticketForm">
+      <div class="grupo-campo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="Seu e-mail" required />
+      </div>
+
+      <div class="grupo-campo">
+        <label for="summary">Título do chamado</label>
+        <input type="text" id="summary" placeholder="Título do chamado" required />
+      </div>
+
+      <div class="grupo-campo">
+        <label for="description">Descrição</label>
+        <textarea id="description" placeholder="Descrição"></textarea>
+      </div>
+
+      <button type="submit">Enviar</button>
+    </form>
+
+    <p id="status"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById('ticketForm');
+    const statusEl = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        email: document.getElementById('email').value,
+        summary: document.getElementById('summary').value,
+        description: document.getElementById('description').value
+      };
+
+      const res = await fetch('/serviceDesk/tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        statusEl.textContent = `${data.message} (${data.ticket.key})`;
+        form.reset();
+      } else {
+        statusEl.textContent = data.message || 'Erro ao enviar.';
+      }
+    });
+  </script>
+
 </body>
 </html>

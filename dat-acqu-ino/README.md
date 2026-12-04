@@ -8,4 +8,6 @@ A primeira altura híbrida é baseada na leitura física; depois o Math.random a
 
 Taxa ilustrativa de crescimento baseada em estudos de cana (https://doi.org/10.1590/0103-8478cr20190408), não previsão agronômica nem resultado de eficácia dos insumos. A escala acelerada é explicitamente demonstrativa.
 
-Instalação: para banco novo execute database/01_instalar.sql; para banco existente compatível, faça backup e execute database/05_integracao_sensores.sql. Execute npm install e npm install --prefix dat-acqu-ino. Configure SENSOR_MODO=hibrido, SENSOR_PORTA=COM3, SENSOR_ALTURA_CM=400 no .env da raiz (valores de exemplo, calibre de verdade). Em dois terminais execute npm start e npm start --prefix dat-acqu-ino. Para validar: npm test. Se a serial desconectar, reinicie o coletor para reconectar. Não publique .env.
+Instalação (caminhos a partir da raiz do projeto): para banco novo execute database/insumais_instalacao_do_zero.sql; para banco existente compatível, faça backup e execute database/05_integracao_sensores.sql. Execute npm install e npm install --prefix dat-acqu-ino. Configure SENSOR_MODO=hibrido, SENSOR_PORTA=COM3, SENSOR_ALTURA_CM=400 no .env da raiz (valores de exemplo, calibre de verdade). Em dois terminais execute npm start e npm start --prefix dat-acqu-ino. Para validar: npm test. Se a serial desconectar, reinicie o coletor para reconectar. Não publique .env.
+
+Para captura física sem crescimento simulado, use `npm run ao-vivo --prefix dat-acqu-ino` a partir da raiz e consulte `DEMONSTRACAO-ARDUINO.md`.

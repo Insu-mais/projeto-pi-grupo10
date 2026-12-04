@@ -10,6 +10,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     const dias = s => s / 86400;
     const estado = { SEM_DADOS:'Leituras insuficientes ou desatualizadas', DENTRO:'Dentro do esperado', ABAIXO:'Abaixo do esperado', ACIMA:'Acima do esperado', ATINGIDA:'Meta atingida', ATINGIDA_NO_PRAZO:'Meta atingida no prazo', PRAZO_VENCIDO:'Prazo encerrado sem atingir a meta' };
     let versao = 0, painel = null, graficoMeta = null, graficoRitmo = null;
+    let canaviais = [], emTempoReal = false, consultandoReal = false, graficosReal = {};
+    function pararReal(){emTempoReal=false; $('painel-arduino').hidden=true; for(const g of Object.values(graficosReal))g.destroy();graficosReal={};}
+    function graficoReal(id, pontos, campo, cor){
+        if(typeof Chart==='undefined')return;
+        const labels=pontos.map(p=>new Date(Number(p.ts)*1000).toLocaleTimeString('pt-BR'));
+        const valores=pontos.map(p=>Number(p[campo]));
+        if(graficosReal[id]){const g=graficosReal[id];g.data.labels=labels;g.data.datasets[0].data=valores;g.update('none');return;}
+        graficosReal[id]=new Chart($(id),{type:'line',data:{labels,datasets:[{label:campo==='altura'?'Altura (cm)':'Distância (cm)',data:valores,borderColor:cor,backgroundColor:cor,pointRadius:2,tension:0}]},options:{animation:false,responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,title:{display:true,text:'cm'}}}}});
+    }
+    async function atualizarReal(){
+        if(!emTempoReal||consultandoReal)return;
+        const v=versao;consultandoReal=true;
+        try{
+            const p=await request('/canaviais/'+encodeURIComponent($('select-canavial').value)+'/ao-vivo');
+            if(v!==versao||!emTempoReal)return;
+            texto('arduino-status',p.online?'● Recebendo dados reais':p.ultima?'Sem leitura recente':'Aguardando primeira leitura');
+            $('arduino-status').classList.toggle('estado-alerta',!p.online);
+            texto('arduino-altura',p.online?medida(p.ultima.altura,'cm'):'—');
+            texto('arduino-distancia',p.online?medida(p.ultima.distancia,'cm'):'—');
+            texto('arduino-ref',medida(p.referencia,'cm'));
+            texto('arduino-hora',p.ultima?new Date(Number(p.ultima.ts)*1000).toLocaleTimeString('pt-BR'):'—');
+            graficoReal('arduino-grafico-altura',p.pontos,'altura','#176945');graficoReal('arduino-grafico-distancia',p.pontos,'distancia','#b5852d');
+            status('');
+        }catch(e){if(v===versao&&emTempoReal){texto('arduino-status','Falha na consulta');texto('arduino-altura','—');texto('arduino-distancia','—');status(e.message,true);}}
+        finally{consultandoReal=false;}
+    }
+    function abrirReal(){++versao;limpar();emTempoReal=true;$('select-tratamento').replaceChildren();$('select-tratamento').disabled=true;$('atualizar').disabled=false;$('painel-arduino').hidden=false; for(const id of ['arduino-altura','arduino-distancia','arduino-ref','arduino-hora'])texto(id,'—');texto('arduino-status','Aguardando leitura');status(''); const q=new URLSearchParams({canavial:$('select-canavial').value});history.replaceState(null,'','?'+q);Insu.nav($('select-canavial').value,null);return atualizarReal();}
+
     texto('dash-usuario-nome', usuario.nomeUsuario || usuario.nome || 'usuário');
     texto('dash-usuario-cliente', usuario.razaoSocial || usuario.nome || 'Cliente');
     texto('dash-usuario-perfil', usuario.perfil || '—');
@@ -36,6 +64,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     function status(msg, alerta = false) { texto('mensagem-painel', msg); $('mensagem-painel').classList.toggle('estado-alerta', alerta); }
     async function carregarGrupos(escolhido) {
+        pararReal();
+        if(canaviais.some(c=>String(c.id)===$('select-canavial').value&&Number(c.aoVivo)===1))return abrirReal();
         const v = ++versao; limpar(); $('atualizar').disabled = true; $('select-tratamento').disabled = true; $('select-tratamento').replaceChildren();
         status('Carregando tratamentos...');
         try {
@@ -65,7 +95,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const m = p.metricas;
         texto('grupo-nome', `${p.grupo.insumo} · ${p.grupo.nome}`);
         texto('meta-contexto-texto', p.meta ? `Meta: ${fmt(m.alvo)} cm · prazo: ${p.meta.dataLimite.split('-').reverse().join('/')} · ${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente` : `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente · nenhuma meta vigente`);
-        $('badge-demo').hidden = !p.simulado; texto('badge-demo', p.sensorDemo ? (p.sensorOrigem === 'HIBRIDO' ? 'Arduino físico + crescimento simulado' : p.sensorOrigem === 'SERIAL' ? 'Demonstração · Arduino físico' : p.sensorOrigem === 'SIMULADO' ? 'Demonstração · Math.random()' : 'Demonstração · aguardando coleta') : 'Dados de demonstração'); if(p.acelerado) $('badge-demo').textContent += ' · 1 min real = 1 dia simulado'; if(p.ultimaLeitura!==null&&p.ultimaLeitura!==undefined) $('meta-contexto-texto').textContent+=' · Última leitura: '+new Date((p.ultimaLeituraReal ?? p.ultimaLeitura)*1000).toLocaleString('pt-BR'); if(p.acelerado && p.diaVirtual!=null) $('meta-contexto-texto').textContent+=' · Data do cultivo simulado: '+new Date(p.diaVirtual*1000).toLocaleDateString('pt-BR'); if(p.meta&&p.referencia>=p.meta.limite) $('meta-contexto-texto').textContent+=' · Retrato no fim do prazo';
+        $('badge-demo').hidden = !p.simulado; texto('badge-demo', 'Demonstração'); if(p.ultimaLeitura!==null&&p.ultimaLeitura!==undefined) $('meta-contexto-texto').textContent+=' · Última leitura: '+new Date((p.ultimaLeituraReal ?? p.ultimaLeitura)*1000).toLocaleString('pt-BR'); if(p.acelerado && p.diaVirtual!=null) $('meta-contexto-texto').textContent+=' · Data de referência do cultivo: '+new Date(p.diaVirtual*1000).toLocaleDateString('pt-BR'); if(p.meta&&p.referencia>=p.meta.limite) $('meta-contexto-texto').textContent+=' · Retrato no fim do prazo';
+        texto('contexto-completo', $('meta-contexto-texto').textContent);
+        texto('meta-contexto-texto', `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente` + (p.ultimaLeitura != null ? ' · Última leitura: '+new Date((p.ultimaLeituraReal ?? p.ultimaLeitura)*1000).toLocaleString('pt-BR') : ''));
+        texto('kpi-altura', medida(p.alturaAtual,'cm'));
+        texto('kpi-altura-desc', p.alturaAtual == null ? 'Sem média: leituras recentes incompletas.' : 'Média da altura de '+p.cobertura.medidos+(p.cobertura.medidos===1?' colmo.':' colmos.'));
+        texto('kpi-altura-contexto', !m ? 'Sem meta definida' : p.alturaAtual == null ? 'Meta: '+medida(m.alvo,'cm') : p.alturaAtual >= m.alvo ? 'Altura-alvo alcançada ('+medida(m.alvo,'cm')+')' : 'Faltam '+medida(m.alvo-p.alturaAtual,'cm')+' para a meta');
         $('editar-meta').hidden = !p.podeEditar;
         texto('editar-meta', p.meta ? 'Nova meta' : 'Definir meta');
         texto('kpi-progresso', m && m.progresso !== null ? `${fmt(m.progresso)}%` : '—');
@@ -75,28 +110,44 @@ document.addEventListener('DOMContentLoaded', async () => {
         $('kpi-progresso-desc').classList.toggle('estado-alerta', Boolean(m && ['ABAIXO','PRAZO_VENCIDO','SEM_DADOS'].includes(m.status)));
         const ritmo = m ? m.ritmo : p.ritmoSemMeta;
         texto('kpi-ritmo', medida(ritmo,'cm/dia'));
-        texto('kpi-ritmo-desc', m ? `Planejado: ${medida(m.necessario,'cm/dia')} · ${ritmo === null ? (p.acelerado ? 'Aguardando um dia simulado (1 min) e leituras válidas' : 'Aguardando 24 h e leituras válidas') : `${sinal((ritmo/m.necessario-1)*100)}% vs. planejado`}` : 'Média desde a primeira leitura disponível.');
+        texto('kpi-ritmo-desc', m ? `Planejado: ${medida(m.necessario,'cm/dia')} · ${ritmo === null ? (p.acelerado ? 'Aguardando próximo dia de referência e leituras válidas' : 'Aguardando 24 h e leituras válidas') : `${sinal((ritmo/m.necessario-1)*100)}% vs. planejado`}` : 'Média desde a primeira leitura disponível.');
         // Tendência recente: somente intervalos observados na última semana, sem inventar leituras.
         const ultimos=p.pontos.filter(x=>x.ts>=p.referencia-7*86400&&x.ts<=p.referencia);
         if(ultimos.length>=2){const primeiro=ultimos[0],ultimo=ultimos.at(-1),duracao=(ultimo.ts-primeiro.ts)/86400;if(duracao>=1){const recente=(ultimo.altura-primeiro.altura)/duracao;$('kpi-ritmo-desc').textContent+=` · Recente (${fmt(duracao)} d): ${medida(recente,'cm/dia')}`;}}
+        texto('kpi-progresso-desc-curto', !m ? 'Defina uma meta para medir o avanço.' : m.progresso == null ? 'Sem leituras suficientes para calcular.' : 'Parcela do crescimento necessário já realizada.');
+        texto('kpi-progresso-contexto', m ? 'Esperado até a referência: '+fmt(m.esperado)+'%' : 'Sem meta definida');
+        $('kpi-progresso-contexto').classList.toggle('estado-alerta', Boolean(m && ['ABAIXO','PRAZO_VENCIDO'].includes(m.status)));
+        texto('kpi-ritmo-desc-curto', ritmo == null ? 'Aguardando histórico e leituras válidas.' : m ? 'Variação média de altura por dia da meta.' : 'Variação média desde a primeira leitura.');
+        texto('kpi-ritmo-contexto', !m ? 'Sem ritmo planejado' : 'Planejado: '+medida(m.necessario,'cm/dia'));
+        $('kpi-ritmo-contexto').classList.toggle('estado-alerta', Boolean(m && ritmo != null && ritmo < m.necessario));
         texto('kpi-ganho-titulo', p.sensorDemo ? 'Altura demonstrativa' : 'Ganho sobre o controle');
         texto('kpi-ganho', p.ganhoSobreControle === null ? '—' : `${sinal(p.ganhoSobreControle)} cm`);
-        texto('kpi-ganho-desc', p.grupo.controle ? 'Grupo de referência' : p.ganhoSobreControle === null ? 'Exige meta e controle comparável com leituras inicial e final.' : 'Diferença de crescimento durante a meta.');
-        if (p.sensorDemo) { texto('kpi-ganho', medida(p.alturaSensorAtual,'cm')); texto('kpi-ganho-desc', 'Altura com crescimento simulado quando aplicável'); }
-        texto('kpi-alertas', p.alertas.length + (p.avisos||[]).length);
-        const dados = [ ['Altura inicial', m ? medida(m.inicial,'cm') : '—'], ['Altura observada', medida(p.alturaAtual,'cm')], ['Altura desejada', m ? medida(m.alvo,'cm') : '—'], ['Prazo restante', m ? medida(m.restantes,'dias') : '—'], ['Ritmo necessário a partir de hoje', m ? medida(m.ritmoRestante,'cm/dia') : '—'], ['Altura projetada no prazo', m ? medida(m.projetada,'cm') : '—'], ['Cobertura de leituras', `${p.cobertura.medidos} de ${p.cobertura.total}`], ['Tipo de dados', p.simulado ? 'Simulados' : 'Físicos'] ];
+        texto('kpi-ganho-desc', p.grupo.controle ? 'Grupo de referência' : p.ganhoSobreControle === null ? 'Exige meta e controle comparável com leituras inicial e final.' : p.ganhoSobreControle > 0 ? 'Cresceu mais que o grupo sem insumo durante a meta.' : p.ganhoSobreControle < 0 ? 'Cresceu menos que o grupo sem insumo durante a meta.' : 'Mesmo crescimento do grupo sem insumo durante a meta.');
+        if (p.sensorDemo) { texto('kpi-ganho', medida(p.alturaSensorAtual,'cm')); texto('kpi-ganho-desc', 'Altura de referência da demonstração'); }
+        const qtdAlertas = p.alertas.length, qtdAvisos = (p.avisos || []).length;
+        texto('kpi-alertas', qtdAlertas + qtdAvisos);
+        texto('kpi-alertas-desc', qtdAlertas + qtdAvisos ? 'Ocorrências abertas e avisos calculados.' : 'Nenhuma ocorrência ou aviso no tratamento.');
+        texto('kpi-alertas-contexto', `${qtdAlertas} abertos · ${qtdAvisos} avisos ›`);
+        $('kpi-alertas').classList.toggle('estado-alerta', p.alertas.length + (p.avisos||[]).length > 0);
+        texto('alerta-contagem', p.alertas.length + (p.avisos||[]).length || '');
+        const dados = [ ['Altura inicial', m ? medida(m.inicial,'cm') : '—'], ['Altura observada', medida(p.alturaAtual,'cm')], ['Altura desejada', m ? medida(m.alvo,'cm') : '—'], ['Prazo restante', m ? medida(m.restantes,'dias') : '—'], ['Ritmo necessário a partir de hoje', m ? medida(m.ritmoRestante,'cm/dia') : '—'], ['Altura projetada no prazo', m ? medida(m.projetada,'cm') : '—'], ['Cobertura de leituras', `${p.cobertura.medidos} de ${p.cobertura.total}`], ['Tipo de dados', p.simulado ? 'Demonstração' : 'Físicos'] ];
         $('resumo-meta-dados').replaceChildren();
-        for (const [nome,valor] of dados) { const div = document.createElement('div'); const label = document.createElement('small'); label.textContent = nome; const strong = document.createElement('strong'); strong.textContent = valor; div.append(label,strong); $('resumo-meta-dados').append(div); }
+        $('resumo-meta-extra').replaceChildren();
+        for (const [indice,[nome,valor]] of dados.entries()) { const div = document.createElement('div'); const label = document.createElement('small'); label.textContent = nome; const strong = document.createElement('strong'); strong.textContent = valor; div.append(label,strong); $(indice < 4 ? 'resumo-meta-dados' : 'resumo-meta-extra').append(div); }
         let situacao = !m ? 'Cadastre uma meta para acompanhar o planejamento.' : estado[m.status] + '.';
         if (m && m.projetada !== null && m.restantes > 0 && m.progresso < 100) situacao += m.projetada < m.alvo ? ` Meta em risco: mantendo o ritmo atual, a estimativa ficará ${fmt(m.alvo-m.projetada)} cm abaixo do objetivo.` : ' Mantendo o ritmo atual, a meta poderá ser atingida dentro do prazo.';
         texto('situacao-meta', situacao);
         $('situacao-meta').classList.toggle('estado-alerta', Boolean(m && (['ABAIXO','PRAZO_VENCIDO','SEM_DADOS'].includes(m.status) || (m.projetada !== null && m.projetada < m.alvo))));
-        const conclusao=InsuConclusoes.visaoGeral(p); texto('conclusao-meta',conclusao.texto); $('conclusao-meta').dataset.estado=conclusao.estado; renderAlertas(p); renderGraficos(p);
+        const conclusao=InsuConclusoes.visaoGeral(p);
+        texto('status-principal', !m ? 'Sem meta definida' : estado[m.status] || 'Acompanhe as medições');
+        texto('status-complemento', m && m.projetada != null && m.restantes > 0 && m.progresso < 100 ? (m.projetada < m.alvo ? 'Projeção: '+fmt(m.alvo-m.projetada)+' cm abaixo da meta.' : 'Projeção dentro do objetivo.') : '');
+        $('status-principal').closest('.status-tratamento').dataset.estado=conclusao.estado;
+        texto('conclusao-meta',conclusao.texto); $('conclusao-meta').dataset.estado=conclusao.estado; renderAlertas(p); renderGraficos(p);
     }
     function renderAlertas(p) {
-        const lista = $('alertas-meta'); lista.replaceChildren();
+        const lista = $('alertas-meta'); lista.parentElement.querySelector(':scope > .compact-pages')?.remove(); lista.replaceChildren();
         if (!p.alertas.length && !(p.avisos||[]).length) { lista.textContent = 'Nenhuma ocorrência para este grupo.'; return; }
-        for (const aviso of p.avisos||[]) { const div=document.createElement('div'); div.className='alerta-meta-item'; const t=document.createElement('p'); t.textContent=aviso+' (aviso calculado, não persistido)'; div.append(t); lista.append(div); }
+        for (const aviso of p.avisos||[]) { const div=document.createElement('div'); div.className='alerta-meta-item'; const t=document.createElement('p'); t.textContent=aviso+' (aviso calculado)' ; div.append(t); lista.append(div); }
         for (const a of p.alertas) {
             const div = document.createElement('div'); div.className = 'alerta-meta-item';
             const info = document.createElement('div'); const h = document.createElement('strong'); h.textContent = a.tipo;
@@ -109,6 +160,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             lista.append(div);
         }
+        if(window.InsuPaginar)window.InsuPaginar(lista,[...lista.children],2);
     }
     let visaoSensorMinuto = false;
     $('alternar-graficos-sensor').onclick = () => {
@@ -121,13 +173,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (graficoRitmo) { graficoRitmo.destroy(); graficoRitmo = null; }
         const porMinuto = p.sensorDemo && visaoSensorMinuto;
         $('alternar-graficos-sensor').hidden = !p.sensorDemo;
-        texto('alternar-graficos-sensor', porMinuto ? 'Ver evolução da meta' : 'Ver capturas por dia simulado');
+        texto('alternar-graficos-sensor', porMinuto ? 'Ver evolução da meta' : 'Ver histórico de capturas');
         const m=p.metricas;
         if (typeof Chart === 'undefined') { texto('grafico-meta-msg','Chart.js não carregado. Verifique a conexão.'); texto('grafico-ritmo-msg','Chart.js não carregado.'); return; }
         const origem = p.meta ? p.meta.inicio : (p.pontos[0]?.ts ?? p.referencia);
         const x = ts => dias(ts-origem);
         const cor='#176945', plano='#84978a';
-        texto('grafico-meta-titulo', porMinuto ? 'Evolução por dia simulado' : 'Evolução da meta');
+        const opcoesVisuais = {responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,padding:15,font:{size:11}}}}};
+        const eixo = {ticks:{maxTicksLimit:6},grid:{color:'#e1e9e4'}};
+        texto('grafico-meta-titulo', porMinuto ? 'Evolução das capturas' : 'Evolução da meta');
         texto('grafico-meta-subtitulo', porMinuto ? 'Altura demonstrativa e altura física, quando disponível' : 'Altura medida, planejada e projetada (cm)');
         const observado = p.pontos.map(v=>({x:x(v.ts),y:v.altura}));
         const series = [{label:'Observado',data:observado,borderColor:cor,backgroundColor:cor,tension:0,pointRadius:2}];
@@ -139,8 +193,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (porMinuto) {
             const pontos = p.sensorPontos || [];
             const base = pontos[0]?.ts ?? p.referencia;
-            graficoMeta = new Chart($('grafico-meta'), {type:'line',data:{datasets:[{label:'Altura demonstrativa (cm)',data:pontos.map(v=>({x:(v.ts-base)/86400,y:v.altura})),borderColor:cor,backgroundColor:cor,pointRadius:3,tension:0},{label:'Altura física (cm)',data:pontos.map(v=>({x:(v.ts-base)/86400,y:v.alturaReal})),borderColor:plano,borderDash:[5,4],pointRadius:2,spanGaps:false,tension:0}]},options:{...opcoesVisuais,scales:{x:{...eixo,type:'linear',min:0,title:{display:true,text:'Dias simulados desde a primeira leitura'}},y:{...eixo,title:{display:true,text:'Altura (cm)'}}}}});
-        } else graficoMeta = new Chart($('grafico-meta'),{type:'line',data:{datasets:series},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:'linear',min:0,title:{display:true,text:'Dias desde '+(m?'a meta':'a primeira leitura')}},y:{title:{display:true,text:'Altura (cm)'}}}}});
+            graficoMeta = new Chart($('grafico-meta'), {type:'line',data:{datasets:[{label:'Altura demonstrativa (cm)',data:pontos.map(v=>({x:(v.ts-base)/86400,y:v.altura})),borderColor:cor,backgroundColor:cor,pointRadius:3,tension:0},{label:'Altura física (cm)',data:pontos.map(v=>({x:(v.ts-base)/86400,y:v.alturaReal})),borderColor:plano,borderDash:[5,4],pointRadius:2,spanGaps:false,tension:0}]},options:{...opcoesVisuais,scales:{x:{...eixo,type:'linear',min:0,title:{display:true,text:'Dias de referência desde a primeira leitura'}},y:{...eixo,title:{display:true,text:'Altura (cm)'}}}}});
+        } else graficoMeta = new Chart($('grafico-meta'),{type:'line',data:{datasets:series},options:{...opcoesVisuais,scales:{x:{type:'linear',min:0,title:{display:true,text:'Dias desde '+(m?'a meta':'a primeira leitura')}},y:{title:{display:true,text:'Altura (cm)'}}}}});
         if (porMinuto) {
             const pontos = p.sensorPontos || [];
             const base = pontos[0]?.ts ?? p.referencia;
@@ -148,11 +202,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const anterior = pontos[i], minutos = (v.ts-anterior.ts)/86400;
                 return minutos > 0 ? [{x:(v.ts-base)/86400,y:(v.altura-anterior.altura)/minutos}] : [];
             });
-            texto('grafico-ritmo-titulo','Ritmo por dia simulado');
-            texto('grafico-ritmo-subtitulo','Crescimento em cm/dia simulado entre capturas');
-            graficoRitmo = new Chart($('grafico-ritmo'),{type:'bar',data:{datasets:[{label:'Crescimento demonstrativo',data:taxas,backgroundColor:cor}]},options:{...opcoesVisuais,scales:{x:{...eixo,type:'linear',min:0,title:{display:true,text:'Dias simulados desde a primeira leitura'}},y:{...eixo,beginAtZero:true,title:{display:true,text:'cm/dia simulado'}}}}});
+            texto('grafico-ritmo-titulo','Ritmo das capturas');
+            texto('grafico-ritmo-subtitulo','Crescimento em cm/dia de referência entre capturas');
+            graficoRitmo = new Chart($('grafico-ritmo'),{type:'bar',data:{datasets:[{label:'Crescimento demonstrativo',data:taxas,backgroundColor:cor}]},options:{...opcoesVisuais,scales:{x:{...eixo,type:'linear',min:0,title:{display:true,text:'Dias de referência desde a primeira leitura'}},y:{...eixo,beginAtZero:true,title:{display:true,text:'cm/dia de referência'}}}}});
             texto('grafico-meta-msg',pontos.length ? 'Crescimento acelerado de demonstração. A linha física preserva a captura original.' : 'Aguardando a primeira leitura da Data Acquino.');
-            texto('grafico-ritmo-msg',taxas.length ? 'Uma coleta por minuto equivale a um dia simulado; não representa crescimento em tempo real.' : 'Aguardando duas leituras com horários distintos.');
+            texto('grafico-ritmo-msg',taxas.length ? 'Escala de tempo da demonstração; não representa crescimento físico em tempo real.' : 'Aguardando duas leituras com horários distintos.');
             return;
         }
         texto('grafico-ritmo-titulo','Ritmo de crescimento');
@@ -160,7 +214,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const barras=p.intervalos.map(i=>({x:x(i.fim),y:i.ritmo}));
         const ds=[{label:'Crescimento observado',data:barras,backgroundColor:barras.map(b=>!m||b.y>=m.necessario?cor:'#a2b6a8')}];
         if(m) ds.push({type:'line',label:'Ritmo planejado',data:[{x:0,y:m.necessario},{x:m.total,y:m.necessario}],borderColor:'#b5852d',borderDash:[5,4],pointRadius:0});
-        graficoRitmo=new Chart($('grafico-ritmo'),{type:'bar',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:'linear',min:0,title:{display:true,text:'Dia final do intervalo'}},y:{title:{display:true,text:'cm/dia'}}}}});
+        graficoRitmo=new Chart($('grafico-ritmo'),{type:'bar',data:{datasets:ds},options:{...opcoesVisuais,scales:{x:{type:'linear',min:0,title:{display:true,text:'Dia final do intervalo'}},y:{title:{display:true,text:'cm/dia'}}}}});
         texto('grafico-meta-msg', observado.length ? 'Projeção linear: estimativa, não garantia. Dias sem cobertura completa não são considerados.' : 'Sem histórico suficiente para exibir o crescimento.');
         texto('grafico-ritmo-msg', barras.length ? 'Intervalos sem leitura são considerados pela duração real, não como crescimento zero.' : 'São necessários pelo menos dois pontos com intervalo suficiente.');
     }
@@ -175,11 +229,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     $('select-canavial').onchange=()=>carregarGrupos();
     $('select-tratamento').onchange=carregarPainel;
-    $('atualizar').onclick=carregarPainel;
+    $('atualizar').onclick=()=>emTempoReal?atualizarReal():carregarPainel();
     try {
         const qs=new URLSearchParams(location.search);
-        const lista=await request('/canaviais'); preencher($('select-canavial'),lista,c=>c.nome,qs.get('canavial'));
+        const lista=await request('/canaviais'); canaviais=lista; preencher($('select-canavial'),lista,c=>Number(c.aoVivo)===1?'Arduino — tempo real':c.nome,qs.get('canavial'));
         if(lista.length) await carregarGrupos(qs.get('amostra')); else status('Nenhum canavial cadastrado para este cliente.');
     } catch(e){ status(e.message,true); }
-    setInterval(()=>{if(!document.hidden && $('form-meta').hidden && !$('atualizar').disabled && $('select-tratamento').value) carregarPainel();},60000);
+    setInterval(()=>{if(emTempoReal&&!document.hidden)atualizarReal();},2000);
+    setInterval(()=>{if(!emTempoReal&&!document.hidden && $('form-meta').hidden && !$('atualizar').disabled && $('select-tratamento').value) carregarPainel();},60000);
 });

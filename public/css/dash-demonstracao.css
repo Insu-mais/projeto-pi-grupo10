@@ -1,6 +1,0 @@
-/* A demonstracao tambem utiliza a area visivel, sem rolagem. */
-.posicao-header-main { height: 100vh; height: 100dvh; }
-.posicao-container-grafico { flex: 1; min-height: 0; display: flex; justify-content: center; margin-top: 14px; }
-.container-grafico { width: min(100%,1100px); min-height: 0; height: 100%; padding: 19px; }
-.container-grafico canvas { width: 100% !important; height: 100% !important; }
-@media (max-width: 560px) { .container-grafico { padding: 10px; } }

@@ -9,7 +9,7 @@ async function gerarHash(senha) {
 }
 async function autenticar(email, senha) {
     var linhas = await database.executar(
-        "SELECT u.id, u.email, u.senhaHash, u.fk_cliente, u.perfil, c.razaoSocial AS nome FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ? AND u.ativo=1 AND c.ativo=1",
+        "SELECT u.id, u.email, u.senhaHash, u.fk_cliente, u.perfil, u.nome, u.nome AS nomeUsuario, c.razaoSocial FROM usuario u JOIN cliente c ON c.id = u.fk_cliente WHERE u.email = ? AND u.ativo=1 AND c.ativo=1",
         [email]
     );
     if (!linhas.length) return [];

@@ -3,6 +3,7 @@
     const numero = n => n !== null && n !== undefined && Number.isFinite(Number(n));
     const fmt = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     const resultado = (texto, estado = 'neutro') => ({ texto, estado });
+
     function visaoGeral(p) {
         const m = p.metricas;
         if (!m) return resultado('Sem meta definida. Cadastre uma meta para acompanhar o crescimento planejado.');
@@ -11,17 +12,22 @@
         if (m.status === 'PRAZO_VENCIDO') return resultado('O prazo terminou sem atingir a altura desejada.', 'atencao');
         if (m.status === 'ATINGIDA') return resultado('A altura desejada já foi atingida.', 'positivo');
         const texto = { ACIMA: 'Crescimento acima do planejado.', DENTRO: 'Crescimento dentro do esperado.', ABAIXO: 'Crescimento abaixo do planejado.' }[m.status] || 'Acompanhe as medições do tratamento.';
-        let complemento = '', estado = m.status === 'ABAIXO' ? 'atencao' : m.status === 'ACIMA' ? 'positivo' : 'neutro';
+        let complemento = '';
+        let estado = m.status === 'ABAIXO' ? 'atencao' : m.status === 'ACIMA' ? 'positivo' : 'neutro';
         if (numero(m.projetada) && numero(m.alvo) && m.restantes > 0) {
-            if (m.projetada < m.alvo) { complemento = ` Mantido o ritmo atual, a projeção fica ${fmt(m.alvo - m.projetada)} cm abaixo da meta.`; estado = 'atencao'; }
-            else complemento = ' Mantido o ritmo atual, a projeção indica que a meta poderá ser atingida no prazo.';
+            if (m.projetada < m.alvo) {
+                complemento = ` Mantido o ritmo atual, a projeção fica ${fmt(m.alvo - m.projetada)} cm abaixo da meta.`;
+                estado = 'atencao';
+            } else complemento = ' Mantido o ritmo atual, a projeção indica que a meta poderá ser atingida no prazo.';
         }
         return resultado(texto + complemento, estado);
     }
+
     function comparacao(p) {
         if (!(p.dias > 0)) return resultado('Ainda não há medições suficientes em datas comuns para comparar os tratamentos.', 'atencao');
         const nome = g => g.nome === g.insumo ? g.insumo : `${g.insumo} · ${g.nome}`;
-        const g = p.maiorGanho, r = p.maiorRitmo;
+        const g = p.maiorGanho;
+        const r = p.maiorRitmo;
         const ritmo = r && numero(r.ritmo) ? ` Maior crescimento diário entre os insumos: ${nome(r)} (${fmt(r.ritmo)} cm/dia).` : '';
         if (p.controleAmbiguo || !g || !numero(g.ganho)) return resultado('Não há grupo de controle comparável para calcular o ganho.' + ritmo, 'atencao');
         if (g.ganho < 0) return resultado(`Nenhum insumo superou o crescimento do controle no período. Maior ganho relativo: ${nome(g)} (${fmt(g.ganho)} cm).` + ritmo, 'atencao');

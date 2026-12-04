@@ -1,1 +1,87 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registro | Insu+</title><link rel="stylesheet" href="/css/login_cadastro.css"><link rel="shortcut icon" href="/assets/logo-insu-escuro.png"></head><body><div class="container"><form class="content" onsubmit="event.preventDefault();cadastrar()"><div class="imagem"><a href="index.html"><img src="/assets/logo-insu-escuro.png" alt="Logo Insu+"></a></div><h2>Registro</h2><label for="ipt_nome">Razão social</label><input type="text" id="ipt_nome" class="input" required><label for="ipt_cnpj">CNPJ</label><input type="text" id="ipt_cnpj" class="input" placeholder="14 dígitos" maxlength="18" required><label for="ipt_email">E-mail</label><input type="email" id="ipt_email" class="input" required><label for="ipt_senha">Senha</label><div class="campo-senha"><input type="password" id="ipt_senha" class="input" oninput="verificarForca()" minlength="8" required><button type="button" class="botao-olho" onclick="alternarSenha('ipt_senha',this)">Mostrar</button></div><div class="forca-barra"><div class="forca-preenchimento" id="forca_barra"></div></div><p class="forca-texto" id="forca_texto"></p><label for="ipt_senha_confirmacao">Confirmar Senha</label><div class="campo-senha"><input type="password" id="ipt_senha_confirmacao" class="input" required><button type="button" class="botao-olho" onclick="alternarSenha('ipt_senha_confirmacao',this)">Mostrar</button></div><br><button class="button" type="submit">Criar Conta</button><div class="row"><p>Já possui uma conta?</p><a href="login.html" class="link">Entrar</a></div><div class="row"><a href="/suporte.html" class="link">Precisa de ajuda?</a></div></form></div><script src="/js/conta.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro | Insu+</title>
+  <link rel="stylesheet" href="/css/login_cadastro.css">
+  <link rel="shortcut icon" href="/assets/logo-insu-escuro.png">
+</head>
+<body>
+  <main class="auth-shell auth-shell-cadastro">
+    <section class="hero-panel" aria-hidden="true">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-badge">Insu+</span>
+        <h1>Cadastre sua empresa e acompanhe o crescimento da lavoura</h1>
+        <p>
+          Centralize medições, análises e comparações de insumos em um só lugar,
+          com foco em produtividade, decisão e inovação.
+        </p>
+      </div>
+    </section>
+
+    <section class="form-panel">
+      <div class="container cadastro-container">
+        <form class="content" onsubmit="event.preventDefault(); cadastrar()">
+          <div class="imagem">
+            <a href="index.html"><img src="/assets/logo-insu-escuro.png" alt="Logo Insu+"></a>
+          </div>
+
+          <h2>Criar conta</h2>
+          <h3>Crie sua conta para começar</h3>
+
+          <div class="cadastro-grid">
+            <div class="campo"><label for="ipt_nome_usuario">Nome completo</label>
+              <input type="text" id="ipt_nome_usuario" class="input" placeholder="Seu nome" maxlength="100" autocomplete="name" required></div>
+            <div class="campo"><label for="ipt_nome">Razão social</label>
+              <input type="text" id="ipt_nome" class="input" placeholder="Nome da empresa" maxlength="255" autocomplete="organization" required></div>
+            <div class="campo"><label for="ipt_cnpj">CNPJ</label>
+              <input type="text" id="ipt_cnpj" class="input" placeholder="00.000.000/0000-00" inputmode="numeric" maxlength="18" required></div>
+            <div class="campo"><label for="ipt_email">E-mail</label>
+              <input type="email" id="ipt_email" class="input" placeholder="Seu e-mail" maxlength="255" autocomplete="email" required></div>
+          </div>
+
+          <label for="ipt_senha">Senha</label>
+          <div class="campo-senha">
+            <input type="password" id="ipt_senha" class="input" oninput="verificarForca()" minlength="8" maxlength="256" autocomplete="new-password" required>
+            <button type="button" class="botao-olho" onclick="alternarSenha('ipt_senha', this)">Mostrar</button>
+          </div>
+
+          <ul class="requisitos-senha" id="requisitos_senha" aria-live="polite">
+            <li id="req_tamanho" class="requisito requisito-invalido">Pelo menos 8 caracteres</li>
+            <li id="req_maiuscula" class="requisito requisito-invalido">Uma letra maiúscula</li>
+            <li id="req_minuscula" class="requisito requisito-invalido">Uma letra minúscula</li>
+            <li id="req_numero" class="requisito requisito-invalido">Um número</li>
+            <li id="req_especial" class="requisito requisito-invalido">Um caractere especial</li>
+          </ul>
+
+          <div class="forca-barra">
+            <div class="forca-preenchimento" id="forca_barra"></div>
+          </div>
+          <p class="forca-texto" id="forca_texto"></p>
+
+          <label for="ipt_senha_confirmacao">Confirmar senha</label>
+          <div class="campo-senha">
+            <input type="password" id="ipt_senha_confirmacao" class="input" oninput="verificarConfirmacaoSenha()" maxlength="256" autocomplete="new-password" required>
+            <button type="button" class="botao-olho" onclick="alternarSenha('ipt_senha_confirmacao', this)">Mostrar</button>
+          </div>
+          <p class="confirmacao-texto" id="confirmacao_texto"></p>
+
+          <button class="button" type="submit">Criar conta</button>
+
+          <div class="row">
+            <p>Já possui uma conta?</p>
+            <a href="login.html" class="link">Entrar</a>
+          </div>
+          <div class="row">
+            <a href="/suporte.html" class="link">Precisa de ajuda?</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/conta.js"></script>
+</body>
+</html>

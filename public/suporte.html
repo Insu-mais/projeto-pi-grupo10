@@ -1,1 +1,30 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suporte | Insu+</title><link rel="shortcut icon" href="/assets/logo-insu-escuro.png"><link rel="stylesheet" href="/css/login_cadastro.css"></head><body><main class="container" style="width:640px"><form id="ticketForm" class="content"><a href="/index.html" class="link">Voltar ao início</a><h2>Central de Chamados</h2><p>Envie sua dúvida ou solicitação para a equipe do Insu+.</p><label for="email">E-mail</label><input class="input" id="email" type="email" required><label for="summary">Título do chamado</label><input class="input" id="summary" maxlength="255" required><label for="description">Descrição</label><textarea class="input" style="height:130px;padding:12px" id="description" maxlength="10000"></textarea><button class="button" type="submit">Enviar</button><p id="status" role="status"></p></form></main><script>const form=document.getElementById('ticketForm'),statusEl=document.getElementById('status');form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;statusEl.textContent='Enviando...';try{const payload=Object.fromEntries(['email','summary','description'].map(id=>[id,document.getElementById(id).value]));const res=await fetch('/serviceDesk/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await res.json();statusEl.textContent=res.ok?`${d.message} (${d.ticket.key})`:d.message||'Erro ao enviar.';if(res.ok)form.reset();}catch(e){statusEl.textContent='Não foi possível conectar ao serviço.';}finally{button.disabled=false;}});</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Suporte | Insu+</title>
+  <link rel="shortcut icon" href="/assets/logo-insu-escuro.png">
+  <link rel="stylesheet" href="/css/login_cadastro.css">
+</head>
+<body class="pagina-suporte">
+  <main class="container suporte-container">
+    <form id="ticketForm" class="content">
+      <a class="link suporte-voltar" href="/index.html">← Voltar ao início</a>
+      <div class="imagem"><img src="/assets/logo-insu-escuro.png" alt="Insu+"></div>
+      <h2>Central de chamados</h2>
+      <h3>Como podemos ajudar você?</h3>
+      <p class="suporte-intro">Envie sua dúvida ou solicitação para a equipe do Insu+.</p>
+      <label for="email">E-mail</label>
+      <input class="input" id="email" type="email" autocomplete="email" required placeholder="Seu e-mail">
+      <label for="summary">Título do chamado</label>
+      <input class="input" id="summary" maxlength="255" required placeholder="Resuma sua solicitação">
+      <label for="description">Descrição</label>
+      <textarea class="input suporte-descricao" id="description" maxlength="10000" placeholder="Conte o que aconteceu"></textarea>
+      <button class="button" type="submit">Enviar chamado</button>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+<script>const form=document.getElementById('ticketForm'),statusEl=document.getElementById('status');form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;statusEl.textContent='Enviando...';try{const payload=Object.fromEntries(['email','summary','description'].map(id=>[id,document.getElementById(id).value]));const res=await fetch('/serviceDesk/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await res.json();statusEl.textContent=res.ok?`${d.message} (${d.ticket.key})`:d.message||'Erro ao enviar.';if(res.ok)form.reset();}catch(e){statusEl.textContent='Não foi possível conectar ao serviço.';}finally{button.disabled=false;}});</script>
+</body>
+</html>

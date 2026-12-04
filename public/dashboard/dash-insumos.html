@@ -10,6 +10,7 @@
     <title>Insu+ | Insumos</title>
     <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
     <script src="/vendor/chart.js"></script>
+<link rel="stylesheet" href="../css/dash-compacta.css">
 </head>
 <body>
     <div class="posicao-side-bar-e-header">
@@ -49,8 +50,8 @@
                     </div>
                 </div>
             </header>
-            <main class="main final-main dash-comparacao">
+            <main class="main final-main dash-comparacao dash-fit"><div class="dash-fit-content">
 <h1>Comparação de insumos</h1><p class="sub">Compare tratamentos do mesmo canavial, ciclo e origem dos dados no intervalo comum de observação.</p>
 <section class="final-card final-filters"><label>Canavial<select id="canavial"></select></label><label>Ciclo experimental<select id="ciclo"></select></label><label>Origem dos dados<select id="modo"></select></label><button id="atualizar" type="button">Atualizar</button></section>
-<p id="status" class="final-status" role="status"></p><section id="conteudo" class="comparacao-conteudo" hidden><div id="kpis" class="final-grid"></div><div class="final-grid"><section class="final-card"><h2>Evolução dos tratamentos</h2><p class="sub" id="periodo"></p><div class="final-chart"><canvas id="evolucao" role="img" aria-label="Evolução das alturas"></canvas></div></section><section class="final-card"><h2>Ganho sobre o controle</h2><p class="sub">Diferença de crescimento acumulado (cm)</p><div class="final-chart"><canvas id="ganho" role="img" aria-label="Ganho sobre controle"></canvas></div></section></div><p id="conclusao-comparacao" class="conclusao-dash" role="status"></p><section class="final-card"><h2>Desempenho dos tratamentos</h2><p class="sub">Altura e crescimento diário no período comum; progresso da meta na data de referência.</p><div id="tabela" class="final-table" tabindex="0" role="region" aria-label="Tabela de desempenho"></div></section></section></main>
-</div></div><script src="./js/auth.js"></script><script src="./js/final-comum.js"></script><script src="./js/conclusoes.js"></script><script src="./js/insumos-final.js"></script></body></html>
+<p id="status" class="final-status" role="status"></p><section id="conteudo" class="comparacao-conteudo" hidden><div id="kpis" class="final-grid"></div><div class="final-grid"><section class="final-card"><h2>Evolução dos tratamentos</h2><p class="sub" id="periodo"></p><div class="final-chart"><canvas id="evolucao" role="img" aria-label="Evolução das alturas"></canvas></div></section><section class="final-card"><h2>Ganho sobre o controle</h2><p class="sub">Diferença de crescimento acumulado (cm)</p><div class="final-chart"><canvas id="ganho" role="img" aria-label="Ganho sobre controle"></canvas></div></section></div><p id="conclusao-comparacao" class="conclusao-dash" role="status"></p><section class="final-card"><h2>Desempenho dos tratamentos</h2><p class="sub">Altura e crescimento diário no período comum; progresso da meta na data de referência.</p><div id="tabela" class="final-table" tabindex="0" role="region" aria-label="Tabela de desempenho"></div></section></section></div></main>
+</div></div><script src="./js/auth.js"></script><script src="./js/final-comum.js"></script><script src="./js/conclusoes.js"></script><script src="./js/insumos-final.js"></script><script src="./js/dash-compacta.js"></script></body></html>

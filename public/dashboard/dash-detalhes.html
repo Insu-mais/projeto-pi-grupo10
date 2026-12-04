@@ -10,6 +10,7 @@
     <title>Insu+ | Detalhes</title>
     <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
     <script src="/vendor/chart.js"></script>
+<link rel="stylesheet" href="../css/dash-compacta.css">
 </head>
 <body>
     <div class="posicao-side-bar-e-header">
@@ -49,13 +50,13 @@
                     </div>
                 </div>
             </header>
-            <main class="main final-main">
+            <main class="main final-main dash-fit dash-detalhes-fit"><div class="dash-fit-content">
 <p><a id="voltar" href="dash-insumos.html">← Voltar aos insumos</a></p><h1 id="titulo">Detalhes do tratamento</h1><p class="sub" id="contexto"></p><p id="status" class="final-status" role="status"></p><section id="conteudo" hidden><div id="kpis" class="final-grid four"></div><div class="final-grid" style="margin-top:12px"><section class="final-card"><h2>Altura individual dos colmos</h2><p class="sub">Leituras válidas na referência do tratamento (cm)</p><div class="final-chart"><canvas id="colmos"></canvas></div></section><section class="final-card"><h2>Distribuição das alturas</h2><p class="sub">Mínimo, mediana, média e máximo</p><div class="final-chart"><canvas id="distribuicao"></canvas></div></section></div><section class="final-card final-table" style="margin-top:12px"><h2>Histórico de metas</h2><div id="historico"></div></section><section class="final-card final-table" style="margin-top:12px"><h2>Monitoramento dos colmos</h2><div id="monitoramento"></div></section></section>
-            </main>
+            </div></main>
         </div>
     </div>
     <script src="./js/auth.js"></script>
     <script src="./js/final-comum.js"></script>
     <script src="./js/detalhes-final.js"></script>
-</body>
+<script src="./js/dash-compacta.js"></script></body>
 </html>

@@ -21,9 +21,9 @@ async function autenticar(req, res) {
     } catch (erro) { return erroBanco(res, erro); }
 }
 async function cadastrar(req, res) {
-    var { nomeServer: nome, cnpjServer: cnpj, emailServer: email, senhaServer: senha } = req.body || {};
-    if (typeof nome !== "string" || !nome.trim() || nome.trim().length > 100 || typeof cnpj !== "string" || !/^\d{14}$/.test(cnpj) || typeof email !== "string" || email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof senha !== "string" || senha.length < 8 || senha.length > 256) return res.status(400).json({ mensagem: "Informe razão social, CNPJ de 14 dígitos, e-mail válido e senha de 8 a 256 caracteres." });
-    try { return res.status(201).json(await usuarioModel.cadastrar(nome.trim(), cnpj, email.trim().toLowerCase(), senha, null, 'ADMIN')); }
+    var { nomeServer: nome, nomeUsuarioServer: nomeUsuario, cnpjServer: cnpj, emailServer: email, senhaServer: senha } = req.body || {};
+    if (typeof nome !== "string" || !nome.trim() || nome.trim().length > 255 || typeof nomeUsuario !== "string" || !nomeUsuario.trim() || nomeUsuario.trim().length > 100 || typeof cnpj !== "string" || !/^\d{14}$/.test(cnpj) || typeof email !== "string" || email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof senha !== "string" || senha.length < 8 || senha.length > 256 || !/[A-Z]/.test(senha) || !/[a-z]/.test(senha) || !/[0-9]/.test(senha) || !/[^A-Za-z0-9\s]/.test(senha)) return res.status(400).json({ mensagem: "Informe nome completo, razão social, CNPJ de 14 dígitos, e-mail válido e senha com todos os requisitos." });
+    try { return res.status(201).json(await usuarioModel.cadastrar(nome.trim(), cnpj, email.trim().toLowerCase(), senha, nomeUsuario.trim(), 'ADMIN')); }
     catch (erro) { return erroBanco(res, erro); }
 }
 module.exports = { autenticar, cadastrar };

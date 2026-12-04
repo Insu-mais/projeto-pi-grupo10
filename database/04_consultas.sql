@@ -35,3 +35,15 @@ WHERE idCliente = @cliente AND idCanavial = @canavial AND idAmostra = @amostra O
 -- Lista de alertas do tratamento escolhido.
 SELECT id, tipo, mensagem, dtGerado, identificacao FROM vw_dash_alertas
 WHERE idCliente = @cliente AND idCanavial = @canavial AND idAmostra = @amostra ORDER BY dtGerado DESC;
+
+-- Diagnóstico adicional da Main: distingue tempo real e virtual, sem alterar registros.
+SELECT c.id AS idColmo, c.identificacao, c.simulado, l.id AS idLeitura,
+       l.dtReal AS dataColetaReal, l.dtLeitura AS dataCultivo, l.acelerado,
+       l.altura, cap.origem, cap.alturaReal, cap.crescimentoAcumulado
+FROM vw_leitura_relogio l
+JOIN colmo c ON c.id = l.fk_colmo
+JOIN amostra a ON a.id = c.fk_amostra
+JOIN canavial cv ON cv.id = a.fk_canavial
+LEFT JOIN sensor_demo_captura cap ON cap.fk_leitura = l.id
+WHERE cv.fk_cliente = @cliente AND cv.id = @canavial AND a.id = @amostra
+ORDER BY l.dtReal DESC, l.id DESC LIMIT 60;

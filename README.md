@@ -1,21 +1,35 @@
 # Insu+ | Tecnologia aplicada ao agronegócio
 
-Versão local consolidada do projeto acadêmico do Grupo 10. Site institucional, calculadora, autenticação, suporte Jira, dashboard de metas e comparação de insumos, gerenciamento e aquisição de dados Data Acquino.
+Projeto acadêmico do Grupo 10 — SPTech. Monitoramento de crescimento da cana-de-açúcar, comparação de insumos, metas, alertas, gerenciamento, calculadora financeira e suporte Jira.
 
-## Instalação
+## Instalação e execução
 
-Requisitos: Node.js 20+, MySQL 8.0.16+ e conexão com a VM. Na raiz, execute `npm install` e `npm install --prefix dat-acqu-ino`. Copie `.env.example` para `.env` e configure host, usuário, senha, porta do MySQL e uma chave JWT própria de pelo menos 32 caracteres. Configure também as variáveis JIRA_* para o suporte. Não publique o `.env`.
+Requisitos: Node.js 20+, MySQL 8.0.16+ e acesso à instância MySQL configurada (local ou VM).
 
-Banco novo: execute `database/01_instalar.sql`. Banco existente: faça backup; confirme que as 10 tabelas anteriores são compatíveis e execute `database/05_integracao_sensores.sql`. O script de instalação não apaga tabelas existentes. Se faltarem `meta` e `meta_colmo`, instale suas definições do script 01 antes da migração.
+1. Na raiz, execute `npm install` e `npm install --prefix dat-acqu-ino`.
+2. Preserve o `.env` local já configurado. Para outra instalação, copie `.env.example` para `.env`, configure MySQL e Jira e gere uma chave JWT privada com `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+3. Somente se o banco ainda não existir, execute `database/insumais_instalacao_do_zero.sql` no Workbench. Se já funciona, não execute novamente nem apague o banco.
+4. Execute `npm start` e acesse http://localhost:3333 (ou o endereço configurado no `.env`).
 
-Em um CMD, `npm start`. Em outro, `npm start --prefix dat-acqu-ino`. Acesse http://localhost:3333. Configure a porta serial e altura do equipamento de acordo com a instalação real. Para clientes anteriores, `node scripts/provisionar-sensor-demo.js ID_CLIENTE`.
+## Demonstração
 
-## Coleta e dashboard
+O SQL de instalação limpa inclui duas contas de teste (`admin@insuplus.test` e `analista@insuplus.test`, senha `InsuDemo@2026`). Não use essas contas em produção. O canavial físico é cadastrado automaticamente pelo coletor ao vivo; selecione-o na Visão Geral. Configure a porta serial e a altura de referência de acordo com o equipamento.
 
-Cadastro cria conjunto padrão reservado. No modo híbrido, o Arduino alimenta apenas o colmo padrão; os demais colmos novos são simulados. Cada rodada de 60 segundos representa um dia de cultivo simulado. A data de coleta real é preservada; o banco registra a data virtual e a origem. O crescimento acumulado não diminui, estabiliza no limite de maturidade e registra alertas para queda física. A simulação é demonstrativa, não evidência de eficácia agrícola.
+- Captura física: `npm run ao-vivo --prefix dat-acqu-ino`.
+- Canaviais demonstrativos: `SENSOR_MODO=simulado npm start --prefix dat-acqu-ino` (somente em banco de testes).
+- Consulte `DEMONSTRACAO-ARDUINO.md` para configuração detalhada.
 
-Acesse Gerenciamento para cadastrar outros canaviais, tratamentos e colmos. A comparação exige grupos com cobertura em datas comuns. O suporte envia chamados por `/serviceDesk/tickets` quando o Jira está configurado. O modo `simulado` permite testar sem Arduino; mantenha `hibrido` para a demonstração física.
+## Estrutura
 
-## Validação
+- `public/`: site, autenticação, dashboard, suporte e assets.
+- `src/`: rotas, controladores, modelos, autenticação e acesso ao MySQL.
+- `dat-acqu-ino/`: aquisição física e demonstrativa.
+- `database/`: instalação limpa, consultas, modelo de leitura manual e recuperação de views/sensores em bancos compatíveis.
+- `scripts/`: provisionamento de sensores para clientes existentes.
+- `tests/`: testes automatizados (`npm test`).
 
-`npm test` executa os testes automatizados. O MySQL, Arduino, Jira e navegador ainda precisam de validação no ambiente final. Veja `CONSOLIDACAO.md` para as diferenças de recuperação e os arquivos removidos.
+A dashboard mantém os indicadores principais em destaque e os detalhes em abas. Os dados demonstrativos não representam medições agronômicas reais.
+
+## Segurança e versionamento
+
+Não publique `.env`. Se já estiver rastreado no Git, remova-o do índice com `git rm --cached .env` e renove as credenciais que tenham sido expostas. O histórico Git local foi preservado; não foi criado commit nem alterado o remoto. As dependências geradas (`node_modules`) não acompanham o ZIP: instale-as com npm. O arquivo de lock deve ser versionado para reproduzir a instalação.

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node main.js"
+    "start": "node main.js",
+    "ao-vivo": "node ao-vivo.js"
   },
   "dependencies": {
     "serialport": "^10.4.0"

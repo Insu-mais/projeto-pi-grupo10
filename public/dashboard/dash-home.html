@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/dash-base.css">
+    <link rel="stylesheet" href="../css/dash-home.css">
+    <link rel="stylesheet" href="../css/dash-metas.css">
+    <link rel="stylesheet" href="../css/dash-final.css">
+    <title>Insu+ | Visão geral</title>
+    <link rel="shortcut icon" href="../assets/logo-insu-escuro.png" type="image/png">
+    <script src="/vendor/chart.js"></script>
+</head>
+<body>
+    <div class="posicao-side-bar-e-header">
+        <aside class="side-bar">
+            <img src="../assets/logo-insu-claro.png" alt="Insu+ LOGO">
+            <div class="posicao-side-bar">
+                <div class="row-side-bar selecionado">
+                    <img src="../assets/icone-home.png" alt="">
+                    <a data-nav="dash-home.html" href="dash-home.html">VISÃO GERAL</a>
+                </div>
+                <div class="row-side-bar">
+                    <img src="../assets/icone-cana-de-acucar.png" alt="">
+                    <a data-nav="dash-insumos.html" href="dash-insumos.html">INSUMOS</a>
+                </div>
+                <div class="row-side-bar"><img src="../assets/icone-configuracao.png" alt=""><a data-nav="dash-gerenciamento.html" href="dash-gerenciamento.html">GERENCIAMENTO</a></div>
+                <div class="row-side-bar">
+                    <img src="../assets/icone-suporte.svg" alt="">
+                    <a data-nav="dash-suporte.html" href="dash-suporte.html">SUPORTE</a>
+                </div>
+                <div class="row-side-bar">
+                    <img src="../assets/icone-sair.png" alt="">
+                    <a id="sair" href="../index.html">SAIR</a>
+                </div>
+            </div>
+        </aside>
+        <div class="posicao-header-main">
+            <header class="header">
+                <div class="ola-header">
+                    <h2>Olá, <span id="dash-usuario-nome">usuário</span></h2>
+                    <p>Acompanhe o desenvolvimento do seu canavial.</p>
+                </div>
+                <div class="user-header">
+                    <img src="../assets/user-conta.png" alt="Conta">
+                    <div class="nome-user-header">
+                        <h3 id="dash-usuario-cliente">Cliente</h3>
+                        <div class="dash-user-pill"><span id="dash-usuario-perfil" class="dash-user-perfil">—</span></div>
+                    </div>
+                </div>
+            </header>
+            <main class="main dash-metas">
+                <h1>Visão geral do canavial</h1>
+                <p>Selecione o tratamento para acompanhar seu crescimento e o cumprimento da meta.</p>
+                <section class="filtros-meta" aria-label="Filtros da dashboard">
+                    <div><label for="select-canavial">Canavial</label><select id="select-canavial" disabled></select></div>
+                    <div><label for="select-tratamento">Tratamento</label><select id="select-tratamento" disabled></select></div>
+                    <button id="atualizar" class="botao-meta" type="button" disabled>Atualizar</button>
+                </section>
+                <p id="mensagem-painel" class="mensagem-meta" role="status" aria-live="polite">Carregando canaviais...</p>
+                <div id="painel-meta" hidden>
+                    <section class="meta-contexto">
+                        <div><strong id="grupo-nome">—</strong><p id="meta-contexto-texto">—</p></div>
+                        <div><span id="badge-demo" class="selo-demo" hidden>Dados de demonstração</span> </div>
+                    </section>
+                    <div class="posicao-container-kpi">
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/crescimento.png" alt=""><h4>Progresso da meta</h4></div>
+                            <span id="kpi-progresso">—</span>
+                            <div class="progresso-trilho" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progresso-trilho"><div id="progresso-barra"></div><div id="progresso-esperado" aria-hidden="true"></div></div>
+                            <p id="kpi-progresso-desc">—</p>
+                        </div>
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/crescimento.png" alt=""><h4>Crescimento diário</h4></div>
+                            <span id="kpi-ritmo">—</span><p id="kpi-ritmo-desc">—</p>
+                        </div>
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/insumo.png" alt=""><h4>Ganho sobre o controle</h4></div>
+                            <span id="kpi-ganho">—</span><p id="kpi-ganho-desc">—</p>
+                        </div>
+                        <div class="container-kpi">
+                            <div class="row-kpi"><img src="../assets/insumo.png" alt=""><h4>Alertas e avisos</h4></div>
+                            <span id="kpi-alertas">—</span><p>Ocorrências do grupo selecionado</p>
+                        </div>
+                    </div>
+                    <section class="graficos-meta">
+                        <div class="grafico-meta"><h3>Evolução da meta</h3><p>Altura medida, planejada e projetada (cm)</p><div class="canvas-meta"><canvas id="grafico-meta" role="img" aria-label="Evolução da altura do tratamento"></canvas></div><p id="grafico-meta-msg"></p></div>
+                        <div class="grafico-meta"><h3>Ritmo de crescimento</h3><p>Média em cm/dia entre medições disponíveis</p><div class="canvas-meta"><canvas id="grafico-ritmo" role="img" aria-label="Ritmo de crescimento do tratamento"></canvas></div><p id="grafico-ritmo-msg"></p></div>
+                    </section>
+                    <p id="conclusao-meta" class="conclusao-dash" role="status"></p>
+                    <section class="resumo-meta"><div class="final-actions" style="justify-content:space-between"><h3>Resumo da meta</h3><button id="editar-meta" class="botao-meta" type="button" hidden>Definir meta</button></div>                    <form id="form-meta" class="form-meta" hidden>
+                        <h3>Definir meta do tratamento</h3>
+                        <p>A altura inicial é calculada automaticamente pelas últimas leituras válidas. Uma nova meta substitui a vigente, preservando o histórico no banco.</p>
+                        <div class="filtros-meta">
+                            <div><label for="altura-meta">Altura desejada (cm)</label><input type="number" id="altura-meta" min="0.1" max="99999.9" step="0.1" required></div>
+                            <div><label for="data-limite">Data limite</label><input type="date" id="data-limite" required></div>
+                            <button class="botao-meta" id="salvar-meta" type="submit">Salvar meta</button>
+                            <button class="botao-meta secundario" id="cancelar-meta" type="button">Cancelar</button>
+                        </div>
+                        <p id="mensagem-form" role="status" aria-live="polite"></p>
+                    </form>
+<div id="resumo-meta-dados" class="resumo-meta-grid"></div>
+                    <details class="meta-extra"><summary>Ver mais informações da meta</summary><div id="resumo-meta-extra" class="resumo-meta-grid"></div></details></section>
+                    <section class="resumo-meta"><h3>Alertas do tratamento</h3><div id="alertas-meta"></div></section>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="./js/auth.js"></script>
+    <script src="./js/final-comum.js"></script>
+    <script src="./js/conclusoes.js"></script>
+    <script src="./js/metas.js"></script>
+</body>
+</html>

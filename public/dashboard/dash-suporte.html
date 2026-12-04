@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insu+ | Suporte</title>
+    <link rel="shortcut icon" href="/assets/logo-insu-escuro.png" type="image/png">
+    <link rel="stylesheet" href="../css/dash-base.css">
+    <link rel="stylesheet" href="../css/suporte.css">
+    <link rel="stylesheet" href="../css/dash-final.css">
+</head>
+<body class="suporte-dashboard">
+    <div class="posicao-side-bar-e-header">
+        <aside class="side-bar">
+            <img src="../assets/logo-insu-claro.png" alt="Insu+ LOGO">
+            <div class="posicao-side-bar">
+                <div class="row-side-bar"><img src="../assets/icone-home.png" alt=""><a data-nav="dash-home.html" href="dash-home.html">VISÃO GERAL</a></div>
+                <div class="row-side-bar"><img src="../assets/icone-cana-de-acucar.png" alt=""><a data-nav="dash-insumos.html" href="dash-insumos.html">INSUMOS</a></div>
+                <div class="row-side-bar"><img src="../assets/icone-configuracao.png" alt=""><a data-nav="dash-gerenciamento.html" href="dash-gerenciamento.html">GERENCIAMENTO</a></div>
+                <div class="row-side-bar selecionado"><img src="../assets/icone-suporte.svg" alt=""><a data-nav="dash-suporte.html" href="dash-suporte.html" aria-current="page">SUPORTE</a></div>
+                <div class="row-side-bar"><img src="../assets/icone-sair.png" alt=""><a id="sair" href="../index.html">SAIR</a></div>
+            </div>
+        </aside>
+        <div class="posicao-header-main">
+            <header class="header">
+                <div class="ola-header"><h2>Central de suporte</h2><p>Fale com a equipe Insu+</p></div>
+                <div class="user-header"><img src="../assets/user-conta.png" alt="Conta"><div class="nome-user-header"><h3 id="suporte-cliente">Cliente</h3><div class="dash-user-pill"><span id="suporte-perfil" class="dash-user-perfil">—</span></div></div></div>
+            </header>
+            <main class="main" id="suporte-restrito" hidden>
+<section class="suporte-conteudo" aria-labelledby="titulo-suporte">
+    <div class="suporte-intro">
+        <p class="suporte-chamada">CENTRAL DE SUPORTE</p>
+        <h1 id="titulo-suporte">Como podemos ajudar?</h1>
+        <p>Conte com a equipe Insu+ para esclarecer dúvidas, solucionar problemas e compartilhar sugestões.</p>
+    </div>
+    <div class="suporte-temas" aria-label="Tipos de atendimento">
+            <article class="suporte-tema">
+                <div class="suporte-tema-topo"><span>01</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 12H3v6h4v-6H4m16 0h1v6h-4v-6h3m0 6c0 2-2 3-5 3h-3"/></svg></div>
+                <h3>Suporte técnico</h3>
+                <p>Problemas de acesso, sensores ou funcionamento da plataforma.</p>
+            </article>
+            <article class="suporte-tema">
+                <div class="suporte-tema-topo"><span>02</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1.1.8-1.6 1.3-1.6 2.6m0 3.5h.01"/></svg></div>
+                <h3>Dúvidas</h3>
+                <p>Orientações sobre a dashboard e os recursos da Insu+.</p>
+            </article>
+            <article class="suporte-tema">
+                <div class="suporte-tema-topo"><span>03</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7z"/></svg></div>
+                <h3>Sugestões</h3>
+                <p>Envie ideias para melhorar a plataforma e a experiência de uso.</p>
+            </article>
+    </div>
+    <section class="suporte-card" aria-labelledby="titulo-chamado">
+        <div class="suporte-card-texto">
+            <p class="suporte-chamada">ATENDIMENTO INSU+</p>
+            <h2 id="titulo-chamado">Abra uma solicitação</h2>
+            <p>Descreva o que aconteceu no formulário de atendimento. Sua solicitação será encaminhada à equipe pelo Jira.</p>
+        </div>
+        <div class="suporte-acoes">
+            <a class="suporte-botao" href="https://insumaiss.atlassian.net/jira/software/form/61bee00b-878a-4e2a-9a09-1fd30079e55d?atlOrigin=eyJpIjoiZGQ1MTdhZDQ0NDg3NDY4ZGE5NTcwNjg1ODRhMDlhMTAiLCJwIjoiaiJ9" target="_blank" rel="noopener noreferrer">ABRIR FORMULÁRIO <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></svg></a>
+            <a class="suporte-voltar" data-nav="dash-home.html" href="dash-home.html">Voltar à visão geral</a>
+        </div>
+        <p class="suporte-nota">O formulário abre em uma nova aba e pode exigir login no Jira. Não envie senhas ou credenciais.</p>
+    </section>
+</section>
+            </main>
+        </div>
+    </div>
+    <script src="./js/auth.js"></script>
+    <script src="./js/final-comum.js"></script>
+    <script src="./js/suporte.js"></script>
+</body>
+</html>

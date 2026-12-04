@@ -1,0 +1,36 @@
+/* Complemento do CSS atual da Insu+. Restrito à visão geral. */
+.dash-metas [hidden] { display: none !important; }
+.dash-metas #painel-meta { display: flex; flex-direction: column; gap: 16px; flex-shrink: 0; padding-bottom: 12px; }
+.dash-metas .filtros-meta { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin: 14px 0 6px; flex-shrink: 0; }
+.dash-metas .filtros-meta > div { flex: 1 1 180px; min-width: 0; }
+.dash-metas label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #176945; }
+.dash-metas select, .dash-metas input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #b8cec0; border-radius: 8px; color: #16271d; background: #fff; font: inherit; font-size: 14px; }
+.dash-metas .botao-meta { min-height: 40px; padding: 9px 15px; border: 1px solid #176945; border-radius: 8px; background: #176945; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.dash-metas .botao-meta.secundario { background: #fff; color: #176945; }
+.dash-metas button:disabled, .dash-metas select:disabled { opacity: .6; cursor: not-allowed; }
+.dash-metas .meta-contexto { background: #eef6f1; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.dash-metas .meta-contexto p, .dash-metas .form-meta p { font-size: 12px; color: #617469; margin: 5px 0; }
+.dash-metas .selo-demo { font-size: 11px; font-weight: 700; background: #fff2cc; color: #765509; border-radius: 6px; padding: 5px 8px; }
+.dash-metas .form-meta, .dash-metas .grafico-meta, .dash-metas .resumo-meta { background: #eef6f1; border-radius: 15px; padding: 16px; }
+.dash-metas h3 { margin: 0 0 6px; font-size: 15px; color: #16271d; }
+.dash-metas .posicao-container-kpi { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0; flex-shrink: 0; }
+.dash-metas .container-kpi { min-height: 130px; height: auto; min-width: 0; width: auto; justify-content: flex-start; }
+.dash-metas .container-kpi > span { overflow-wrap: anywhere; }
+.dash-metas .progresso-trilho { height: 8px; margin: 7px 0 3px; background: #d5e3da; border-radius: 8px; overflow: hidden; }
+.dash-metas #progresso-barra { height: 100%; width: 0; border-radius: 8px; background: #176945; }
+.dash-metas .graficos-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.dash-metas .grafico-meta { min-width: 0; }
+.dash-metas .grafico-meta p { font-size: 12px; color: #617469; margin: 6px 0; }
+.dash-metas .canvas-meta { position: relative; height: 300px; width: 100%; }
+.dash-metas .resumo-meta-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.dash-metas .resumo-meta-grid > div { background: white; border-radius: 8px; padding: 12px; min-width: 0; }
+.dash-metas .resumo-meta-grid small { color: #617469; display: block; margin-bottom: 5px; }
+.dash-metas .resumo-meta-grid strong { color: #176945; font-size: 15px; }
+.dash-metas .mensagem-meta { font-size: 13px; color: #617469; flex-shrink: 0; }
+.dash-metas .estado-ok { color: #176945 !important; }
+.dash-metas .estado-alerta { color: #a34a12 !important; }
+.dash-metas .alerta-meta-item { background: white; padding: 12px; margin-top: 8px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dash-metas .alerta-meta-item p { font-size: 13px; margin: 5px 0; }
+.dash-metas .alerta-meta-item small { color: #617469; }
+@media(max-width: 1050px) { .dash-metas .posicao-container-kpi, .dash-metas .resumo-meta-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .dash-metas .graficos-meta { grid-template-columns: 1fr; } }
+@media(max-width: 640px) { .dash-metas .posicao-container-kpi, .dash-metas .resumo-meta-grid { grid-template-columns: 1fr; } .dash-metas .canvas-meta { height: 245px; } }

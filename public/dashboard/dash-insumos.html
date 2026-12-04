@@ -29,6 +29,11 @@
                     <a href="dash-insumos.html">INSUMOS</a>
                 </div>
 
+                <div class="row-side-bar">
+                    <img src="../assets/icone-suporte.png" alt="">
+                    <a href="dash-suporte.html">SUPORTE</a>
+                </div>
+
                 <!-- <div class="row-side-bar">
                     <img src="./../assets/icone-configuracao.png" alt="">
                     <a href="">CONFIGURAÇÃO</a>
@@ -125,8 +130,8 @@
             </main>
 </body>
 
-<script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
-    data-base-url="https://jsd-widget.atlassian.com" src="https://jsd-widget.atlassian.com/assets/embed.js"></script>
+<!-- <script data-jsd-embedded data-key="069aee68-905c-4cb1-848d-2dfdf1ee1ae2"
+    data-base-url="https://jsd-widget.atlassian.com" src="https://jsd-widget.atlassian.com/assets/embed.js"></script> -->
 
 <script>
 
@@ -281,18 +286,18 @@
 
 <script>
     (function () {
-                try {
-                    const u = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
-                    const nome = u && u.nome ? String(u.nome) : null;
-                    const perfil = u && u.perfil ? String(u.perfil) : null;
-                    const elNome = document.getElementById('dash-usuario-nome');
-                    if (elNome && nome) elNome.textContent = nome;
-                    const elCliente = document.getElementById('dash-usuario-cliente');
-                    if (elCliente && nome) elCliente.textContent = nome;
-                    const elPerfil = document.getElementById('dash-usuario-perfil');
-                    if (elPerfil && perfil) elPerfil.textContent = perfil;
-                } catch (e) { }
-            })();
+        try {
+            const u = JSON.parse(localStorage.getItem('usuarioLogado') || '{}');
+            const nome = u && u.nome ? String(u.nome) : null;
+            const perfil = u && u.perfil ? String(u.perfil) : null;
+            const elNome = document.getElementById('dash-usuario-nome');
+            if (elNome && nome) elNome.textContent = nome;
+            const elCliente = document.getElementById('dash-usuario-cliente');
+            if (elCliente && nome) elCliente.textContent = nome;
+            const elPerfil = document.getElementById('dash-usuario-perfil');
+            if (elPerfil && perfil) elPerfil.textContent = perfil;
+        } catch (e) { }
+    })();
 </script>
 
 </html>

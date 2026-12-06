@@ -10,8 +10,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const dias = s => s / 86400;
     const estado = { SEM_DADOS:'Leituras insuficientes ou desatualizadas', DENTRO:'Dentro do esperado', ABAIXO:'Abaixo do esperado', ACIMA:'Acima do esperado', ATINGIDA:'Meta atingida', ATINGIDA_NO_PRAZO:'Meta atingida no prazo', PRAZO_VENCIDO:'Prazo encerrado sem atingir a meta' };
     let versao = 0, painel = null, graficoMeta = null, graficoRitmo = null;
-    let canaviais = [], emTempoReal = false, consultandoReal = false, graficosReal = {};
-    function pararReal(){emTempoReal=false; $('painel-arduino').hidden=true; for(const g of Object.values(graficosReal))g.destroy();graficosReal={};}
+    let canaviais = [], consultandoReal = false, graficosReal = {}, idArduino = null;
+    // A curva física começa vazia a cada abertura da Visão Geral.
+    let marcoArduino = null, sensorDoMarco = null;
     function graficoReal(id, pontos, campo, cor){
         if(typeof Chart==='undefined')return;
         const labels=pontos.map(p=>new Date(Number(p.ts)*1000).toLocaleTimeString('pt-BR'));
@@ -20,23 +21,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         graficosReal[id]=new Chart($(id),{type:'line',data:{labels,datasets:[{label:campo==='altura'?'Altura (cm)':'Distância (cm)',data:valores,borderColor:cor,backgroundColor:cor,pointRadius:2,tension:0}]},options:{animation:false,responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,title:{display:true,text:'cm'}}}}});
     }
     async function atualizarReal(){
-        if(!emTempoReal||consultandoReal)return;
-        const v=versao;consultandoReal=true;
+        if(consultandoReal)return;
+        consultandoReal=true;
         try{
-            const p=await request('/canaviais/'+encodeURIComponent($('select-canavial').value)+'/ao-vivo');
-            if(v!==versao||!emTempoReal)return;
-            texto('arduino-status',p.online?'● Recebendo dados reais':p.ultima?'Sem leitura recente':'Aguardando primeira leitura');
+            if(!idArduino){
+                const lista=await request('/canaviais');
+                idArduino=lista.find(c=>Number(c.aoVivo)===1)?.id ?? null;
+            }
+            if(!idArduino){texto('arduino-status','Aguardando sensor');marcoArduino=0n;sensorDoMarco=null;graficoReal('arduino-grafico-altura',[],'altura','#176945');return;}
+            const p=await request('/canaviais/'+encodeURIComponent(idArduino)+'/ao-vivo');
+            texto('arduino-status',p.online?'Recebendo leituras do coletor':p.ultima?'Sem leitura recente':'Aguardando primeira leitura');
             $('arduino-status').classList.toggle('estado-alerta',!p.online);
-            texto('arduino-altura',p.online?medida(p.ultima.altura,'cm'):'—');
-            texto('arduino-distancia',p.online?medida(p.ultima.distancia,'cm'):'—');
+            texto('arduino-altura',p.ultima?medida(p.ultima.altura,'cm'):'—');
+            texto('arduino-distancia',p.ultima?medida(p.ultima.distancia,'cm'):'—');
             texto('arduino-ref',medida(p.referencia,'cm'));
             texto('arduino-hora',p.ultima?new Date(Number(p.ultima.ts)*1000).toLocaleTimeString('pt-BR'):'—');
-            graficoReal('arduino-grafico-altura',p.pontos,'altura','#176945');graficoReal('arduino-grafico-distancia',p.pontos,'distancia','#b5852d');
-            status('');
-        }catch(e){if(v===versao&&emTempoReal){texto('arduino-status','Falha na consulta');texto('arduino-altura','—');texto('arduino-distancia','—');status(e.message,true);}}
-        finally{consultandoReal=false;}
+            if(sensorDoMarco!==null && String(sensorDoMarco)!==String(idArduino)) marcoArduino=null;
+            sensorDoMarco=idArduino;
+            if(marcoArduino===null){
+                marcoArduino=(p.pontos||[]).reduce((maior,v)=>BigInt(v.id)>maior?BigInt(v.id):maior,0n);
+            }
+            const pontosNovos=(p.pontos||[]).filter(v=>BigInt(v.id)>marcoArduino);
+            graficoReal('arduino-grafico-altura',pontosNovos,'altura','#176945');
+        }catch(e){
+            idArduino=null;
+            texto('arduino-status','Sensor indisponível');
+            $('arduino-status').classList.add('estado-alerta');
+            texto('arduino-altura','—');texto('arduino-distancia','—');
+        }finally{consultandoReal=false;}
     }
-    function abrirReal(){++versao;limpar();emTempoReal=true;$('select-tratamento').replaceChildren();$('select-tratamento').disabled=true;$('atualizar').disabled=false;$('painel-arduino').hidden=false; for(const id of ['arduino-altura','arduino-distancia','arduino-ref','arduino-hora'])texto(id,'—');texto('arduino-status','Aguardando leitura');status(''); const q=new URLSearchParams({canavial:$('select-canavial').value});history.replaceState(null,'','?'+q);Insu.nav($('select-canavial').value,null);return atualizarReal();}
 
     texto('dash-usuario-nome', usuario.nomeUsuario || usuario.nome || 'usuário');
     texto('dash-usuario-cliente', usuario.razaoSocial || usuario.nome || 'Cliente');
@@ -64,8 +77,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     function status(msg, alerta = false) { texto('mensagem-painel', msg); $('mensagem-painel').classList.toggle('estado-alerta', alerta); }
     async function carregarGrupos(escolhido) {
-        pararReal();
-        if(canaviais.some(c=>String(c.id)===$('select-canavial').value&&Number(c.aoVivo)===1))return abrirReal();
         const v = ++versao; limpar(); $('atualizar').disabled = true; $('select-tratamento').disabled = true; $('select-tratamento').replaceChildren();
         status('Carregando tratamentos...');
         try {
@@ -94,10 +105,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderizar(p) {
         const m = p.metricas;
         texto('grupo-nome', `${p.grupo.insumo} · ${p.grupo.nome}`);
-        texto('meta-contexto-texto', p.meta ? `Meta: ${fmt(m.alvo)} cm · prazo: ${p.meta.dataLimite.split('-').reverse().join('/')} · ${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente` : `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente · nenhuma meta vigente`);
-        $('badge-demo').hidden = !p.simulado; texto('badge-demo', 'Demonstração'); if(p.ultimaLeitura!==null&&p.ultimaLeitura!==undefined) $('meta-contexto-texto').textContent+=' · Última leitura: '+new Date((p.ultimaLeituraReal ?? p.ultimaLeitura)*1000).toLocaleString('pt-BR'); if(p.acelerado && p.diaVirtual!=null) $('meta-contexto-texto').textContent+=' · Data de referência do cultivo: '+new Date(p.diaVirtual*1000).toLocaleDateString('pt-BR'); if(p.meta&&p.referencia>=p.meta.limite) $('meta-contexto-texto').textContent+=' · Retrato no fim do prazo';
+        texto('meta-contexto-texto', p.meta ? `Meta: ${fmt(m.alvo)} cm · prazo: ${p.meta.dataLimite.split('-').reverse().join('/')} · ${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura válida na referência` : `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura válida na referência · nenhuma meta vigente`);
+        $('badge-demo').hidden = !p.simulado; texto('badge-demo', p.historicoEstatico?'Histórico de demonstração':'Demonstração'); if(p.ultimaLeitura!==null&&p.ultimaLeitura!==undefined) $('meta-contexto-texto').textContent+=(p.historicoEstatico?' · Referência histórica: ':' · Última leitura: ')+new Date((p.historicoEstatico?p.referencia:(p.ultimaLeituraReal ?? p.ultimaLeitura))*1000).toLocaleString('pt-BR'); if(p.acelerado && p.diaVirtual!=null) $('meta-contexto-texto').textContent+=' · Data de referência do cultivo: '+new Date(p.diaVirtual*1000).toLocaleDateString('pt-BR'); if(p.meta&&p.referencia>=p.meta.limite) $('meta-contexto-texto').textContent+=' · Retrato no fim do prazo';
         texto('contexto-completo', $('meta-contexto-texto').textContent);
-        texto('meta-contexto-texto', `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura recente` + (p.ultimaLeitura != null ? ' · Última leitura: '+new Date((p.ultimaLeituraReal ?? p.ultimaLeitura)*1000).toLocaleString('pt-BR') : ''));
+        texto('meta-contexto-texto', `${p.cobertura.medidos}/${p.cobertura.total} colmos com leitura válida na referência` + (p.ultimaLeitura != null ? (p.historicoEstatico?' · Referência histórica: ':' · Última leitura: ')+new Date((p.historicoEstatico?p.referencia:(p.ultimaLeituraReal ?? p.ultimaLeitura))*1000).toLocaleString('pt-BR') : ''));
         texto('kpi-altura', medida(p.alturaAtual,'cm'));
         texto('kpi-altura-desc', p.alturaAtual == null ? 'Sem média: leituras recentes incompletas.' : 'Média da altura de '+p.cobertura.medidos+(p.cobertura.medidos===1?' colmo.':' colmos.'));
         texto('kpi-altura-contexto', !m ? 'Sem meta definida' : p.alturaAtual == null ? 'Meta: '+medida(m.alvo,'cm') : p.alturaAtual >= m.alvo ? 'Altura-alvo alcançada ('+medida(m.alvo,'cm')+')' : 'Faltam '+medida(m.alvo-p.alturaAtual,'cm')+' para a meta');
@@ -229,12 +240,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     $('select-canavial').onchange=()=>carregarGrupos();
     $('select-tratamento').onchange=carregarPainel;
-    $('atualizar').onclick=()=>emTempoReal?atualizarReal():carregarPainel();
+    $('atualizar').onclick=()=>{carregarPainel();atualizarReal();};
     try {
         const qs=new URLSearchParams(location.search);
-        const lista=await request('/canaviais'); canaviais=lista; preencher($('select-canavial'),lista,c=>Number(c.aoVivo)===1?'Arduino — tempo real':c.nome,qs.get('canavial'));
-        if(lista.length) await carregarGrupos(qs.get('amostra')); else status('Nenhum canavial cadastrado para este cliente.');
+        const lista=await request('/canaviais'); canaviais=lista.filter(c=>Number(c.aoVivo)!==1); idArduino=lista.find(c=>Number(c.aoVivo)===1)?.id??null; preencher($('select-canavial'),canaviais,c=>c.nome,qs.get('canavial'));
+        if(canaviais.length) await carregarGrupos(qs.get('amostra')); else status('Nenhum canavial cadastrado para este cliente.');
     } catch(e){ status(e.message,true); }
-    setInterval(()=>{if(emTempoReal&&!document.hidden)atualizarReal();},2000);
-    setInterval(()=>{if(!emTempoReal&&!document.hidden && $('form-meta').hidden && !$('atualizar').disabled && $('select-tratamento').value) carregarPainel();},60000);
+    graficoReal('arduino-grafico-altura',[],'altura','#176945');
+    atualizarReal();
+    setInterval(()=>{if(!document.hidden)atualizarReal();},2000);
+    setInterval(()=>{if(!painel?.historicoEstatico&&!document.hidden && $('form-meta').hidden && !$('atualizar').disabled && $('select-tratamento').value) carregarPainel();},60000);
 });

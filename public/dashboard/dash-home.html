@@ -59,20 +59,6 @@
 <button class="botao-meta" disabled="" id="atualizar" type="button">Atualizar</button>
 </section>
 <p aria-live="polite" class="mensagem-meta" id="mensagem-painel" role="status">Carregando canaviais...</p>
-<section hidden="" id="painel-arduino">
-<div class="meta-contexto"><div><strong>Arduino · HC-SR04</strong><p>Medições físicas do sensor ultrassônico.</p></div><span class="selo-demo" id="arduino-status" role="status">Aguardando leitura</span></div>
-<div class="posicao-container-kpi">
-<div class="container-kpi"><div class="row-kpi"><h4>Altura da cana</h4></div><span id="arduino-altura">—</span><p>Altura de referência menos distância capturada.</p></div>
-<div class="container-kpi"><div class="row-kpi"><h4>Distância do sensor</h4></div><span id="arduino-distancia">—</span><p>Distância entre o sensor e o topo da cana.</p></div>
-<div class="container-kpi"><div class="row-kpi"><h4>Altura de referência</h4></div><span id="arduino-ref">—</span><p>Distância fixa do sensor até o solo.</p></div>
-<div class="container-kpi"><div class="row-kpi"><h4>Última leitura</h4></div><span id="arduino-hora">—</span><p>Horário da última captura física.</p></div>
-</div>
-<section class="graficos-meta">
-<div class="grafico-meta"><h3>Altura em tempo real</h3><p>Últimas 60 medições físicas (cm)</p><div class="canvas-meta"><canvas aria-label="Altura física" id="arduino-grafico-altura" role="img"></canvas></div></div>
-<div class="grafico-meta"><h3>Distância em tempo real</h3><p>Distância entre sensor e objeto (cm)</p><div class="canvas-meta"><canvas aria-label="Distância física" id="arduino-grafico-distancia" role="img"></canvas></div></div>
-</section>
-<p class="mensagem-meta">Atualização a cada 2 segundos. Se não houver captura recente, os gráficos preservam o histórico e o painel sinaliza a ausência de dados novos.</p>
-</section>
 <div hidden="" id="painel-meta">
 <section class="meta-contexto">
 <div><strong id="grupo-nome">—</strong><p id="meta-contexto-texto">—</p></div>
@@ -116,6 +102,12 @@
 </div>
 <p aria-live="polite" id="mensagem-form" role="status"></p>
 </form></div>
+<section id="painel-arduino" class="arduino-independente" aria-label="Monitoramento físico em tempo real">
+<div class="arduino-cabecalho"><div><h3>Monitoramento em tempo real · Arduino HC-SR04</h3><p>Leituras físicas independentes do histórico de demonstração.</p></div><span class="selo-demo" id="arduino-status" role="status">Aguardando sensor</span></div>
+<div class="arduino-indicadores"><span>Altura: <strong id="arduino-altura">—</strong></span><span>Distância: <strong id="arduino-distancia">—</strong></span><span>Referência: <strong id="arduino-ref">—</strong></span><span>Última leitura: <strong id="arduino-hora">—</strong></span></div>
+<div class="arduino-canvas"><canvas aria-label="Até 60 novas alturas físicas da sessão em centímetros" id="arduino-grafico-altura" role="img"></canvas></div>
+<p class="arduino-nota">Consulta a cada 2 segundos. O gráfico começa vazio ao abrir a Visão Geral e mostra até 60 novas leituras desta sessão. Os indicadores mostram a última leitura disponível; confira o status e o horário.</p>
+</section>
 </div></main>
 </div>
 </div>

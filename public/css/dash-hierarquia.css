@@ -70,3 +70,13 @@
 .dash-hierarquia .kpi-alertas-link{border:0;background:none;padding-inline:0;text-align:left;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
 .dash-hierarquia .container-kpi:has(#kpi-alertas.estado-alerta) .kpi-alertas-link{color:#b91c1c}
 .dash-hierarquia .kpi-alertas-link:focus-visible{outline:2px solid #176945;outline-offset:3px}
+
+/* Segundo gráfico: independente do filtro histórico e da sessão de coleta. */
+.dash-hierarquia .arduino-independente{background:#fff;border:1px solid #d2e0d7;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.dash-hierarquia .arduino-cabecalho{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.dash-hierarquia .arduino-cabecalho h3{font-size:16px;margin:0}
+.dash-hierarquia .arduino-cabecalho p,.dash-hierarquia .arduino-nota{font-size:11px;color:#617469;margin:0}
+.dash-hierarquia .arduino-indicadores{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#52665a}
+.dash-hierarquia .arduino-indicadores strong{color:#176945}
+.dash-hierarquia .arduino-canvas{height:clamp(135px,19vh,220px);position:relative;min-width:0}
+.dash-hierarquia .hierarquia-graficos .canvas-meta{height:clamp(150px,24vh,300px);min-height:150px}

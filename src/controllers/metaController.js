@@ -45,7 +45,7 @@ const tratamentos = proteger(async (req, res) => {
 });
 
 async function agoraBanco(q, amostra, simulado) {
-    const r = await q(`SELECT UNIX_TIMESTAMP(COALESCE(r.diaAtual,NOW())) AS agora FROM amostra a LEFT JOIN sensor_relogio r ON r.fk_canavial=a.fk_canavial AND ?=1 WHERE a.id=?`, [simulado,amostra]);
+    const r = await q(`SELECT UNIX_TIMESTAMP(agora) AS agora FROM vw_dash_contexto WHERE idAmostra=? AND simulado=?`, [amostra,simulado]);
     return Number(r[0].agora);
 }
 
@@ -189,7 +189,7 @@ const painel = proteger(async (req, res) => {
             metricas, alturaAtual: atual, ritmoSemMeta,
             ganhoSobreControle: atual === null || !controleValido ? null : numero(k.ganhoSobreControle),
             cobertura: { medidos: validos.length, total }, simulado: Boolean(Number(k.simulado)), referencia: ref,
-            pontos, acelerado:k.diaVirtual!=null, diaVirtual:numero(k.diaVirtual), ultimaLeituraReal:colmos.some(c=>c.tsReal!=null)?Math.max(...colmos.filter(c=>c.tsReal!=null).map(c=>Number(c.tsReal))):null, sensorDemo:Boolean(k.sensorDemoColmo),sensorOrigem:k.sensorOrigem||null,sensorPontos,alturaSensorAtual, intervalos: intervalosMedidos, alertas, avisos, ultimaLeitura: numero(k.ultimaLeituraTs), podeEditar: podeEditar(req.usuario) });
+            pontos, historicoEstatico: Number(k.simulado)===1 && k.diaVirtual==null, acelerado:k.diaVirtual!=null, diaVirtual:numero(k.diaVirtual), ultimaLeituraReal:colmos.some(c=>c.tsReal!=null)?Math.max(...colmos.filter(c=>c.tsReal!=null).map(c=>Number(c.tsReal))):null, sensorDemo:Boolean(k.sensorDemoColmo),sensorOrigem:k.sensorOrigem||null,sensorPontos,alturaSensorAtual, intervalos: intervalosMedidos, alertas, avisos, ultimaLeitura: numero(k.ultimaLeituraTs), podeEditar: podeEditar(req.usuario) });
     } catch (e) { await conn.rollback(); throw e; }
     finally { conn.release(); }
 });

@@ -4,7 +4,12 @@ const express = require('express');
 const {pool} = require('../src/database/config');
 const {interpretarSerial,medir,crescerDia,usaArduino} = require('./medidas');
 const INTERVALO=60000;
-const modo=(process.env.SENSOR_MODO||'hibrido').toLowerCase();
+const modo=(process.env.SENSOR_MODO||'simulado').toLowerCase();
+// Somente canaviais explicitamente autorizados recebem novas leituras demonstrativas.
+const idsTexto=String(process.env.SENSOR_CANAVIAL_IDS||'').trim();
+const idsCanaviais=idsTexto.split(',').map(s=>s.trim());
+const idsValidos=idsTexto!=='' && idsCanaviais.every(s=>/^\d+$/.test(s) && Number.isSafeInteger(Number(s)) && Number(s)>0 && Number(s)<=2147483647);
+const canaviaisPermitidos=idsValidos?[...new Set(idsCanaviais.map(Number))]:[];
 const referencia=Number(process.env.SENSOR_ALTURA_CM||400);
 const ultimas=[];
 let amostraSerial=null,porta,servidor,timer,encerrando=false,emAndamento=Promise.resolve();
@@ -13,6 +18,7 @@ async function alertarQueda(conn,colmo,mensagem){
     if(!abertos.length)await conn.execute("INSERT INTO alerta (fk_colmo,tipo,mensagem) VALUES (?,'QUEDA_ALTURA',?)",[colmo,mensagem]);
 }
 async function registrarCanavial(id,captura){
+    if(!canaviaisPermitidos.includes(Number(id)))return 0;
     const conn=await pool.getConnection();
     try{
         await conn.beginTransaction();
@@ -72,7 +78,8 @@ async function registrarCanavial(id,captura){
 }
 async function coletar(){
     const captura=amostraSerial && Date.now()-amostraSerial.ts<=120000?amostraSerial:null;amostraSerial=null;
-    const [canaviais]=await pool.execute(`SELECT DISTINCT ca.id FROM canavial ca JOIN amostra a ON a.fk_canavial=ca.id JOIN colmo c ON c.fk_amostra=a.id WHERE ca.ativo=1 AND c.ativo=1 AND c.simulado=1 ORDER BY ca.id`);
+    const marcadores=canaviaisPermitidos.map(()=>'?').join(',');
+    const [canaviais]=await pool.execute(`SELECT DISTINCT ca.id FROM canavial ca JOIN amostra a ON a.fk_canavial=ca.id JOIN colmo c ON c.fk_amostra=a.id WHERE ca.ativo=1 AND c.ativo=1 AND c.simulado=1 AND ca.id IN (${marcadores}) ORDER BY ca.id`,canaviaisPermitidos);
     let total=0;
     for(const c of canaviais){try{total+=await registrarCanavial(c.id,captura);}catch(e){console.error('Falha no canavial',c.id,e.code||e.message);}}
     if(captura){ultimas.push(captura.distancia);if(ultimas.length>60)ultimas.shift();}
@@ -80,6 +87,11 @@ async function coletar(){
 }
 function agendar(){if(encerrando)return;emAndamento=coletar().catch(e=>console.error(e.message)).finally(()=>{if(!encerrando)timer=setTimeout(agendar,INTERVALO);});}
 async function iniciar(){
+    if(!idsValidos)throw Error('Configure SENSOR_CANAVIAL_IDS com os IDs dos canaviais de simulação contínua (ex.: 2,5). Não inclua o Talhão Principal histórico.');
+    const marcadores=canaviaisPermitidos.map(()=>'?').join(',');
+    const [alvos]=await pool.execute(`SELECT id,nome,ativo FROM canavial WHERE id IN (${marcadores})`,canaviaisPermitidos);
+    if(alvos.length!==canaviaisPermitidos.length || alvos.some(c=>!Number(c.ativo) || String(c.nome).trim().toLowerCase()==='talhão principal - demo'))throw Error('SENSOR_CANAVIAL_IDS inclui canavial inexistente, inativo ou histórico. Revise os IDs.');
+    console.log('Canaviais autorizados para simulação:',alvos.map(c=>`${c.id} - ${c.nome}`).join('; '));
     if(!['hibrido','simulado'].includes(modo)||!Number.isFinite(referencia)||referencia<=0.1||referencia>99999.9)throw Error('Configure SENSOR_MODO=hibrido ou simulado e SENSOR_ALTURA_CM válido.');
     await pool.execute('SELECT fk_canavial FROM sensor_relogio LIMIT 1');await pool.execute('SELECT fk_leitura FROM sensor_dia LIMIT 1');
     if(modo==='hibrido'){

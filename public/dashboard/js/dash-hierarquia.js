@@ -15,5 +15,5 @@
   for (const attr of ['chart','info']) {
     document.querySelectorAll(`button[data-${attr}]`).forEach(b => b.addEventListener('click', () => activate(b, attr)));
   }
-  document.getElementById('kpi-alertas-contexto').addEventListener('click', () => activate(document.querySelector('[data-info="visao-alertas"]'),'info'));
+  document.getElementById('kpi-alertas-contexto').addEventListener('click', () => { const detalhes = document.getElementById('acompanhamento-expandivel'); if (detalhes) detalhes.open = true; activate(document.querySelector('[data-info="visao-alertas"]'),'info'); if (detalhes) detalhes.scrollIntoView({block:'nearest',behavior:'auto'}); });
 })();

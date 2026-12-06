@@ -11,7 +11,7 @@
 <link href="../assets/logo-insu-escuro.png" rel="shortcut icon" type="image/png"/>
 <script src="/vendor/chart.js"></script>
 <link href="../css/dash-compacta.css" rel="stylesheet"/>
-<link href="../css/dash-hierarquia.css" rel="stylesheet"/></head>
+<link href="../css/dash-hierarquia.css" rel="stylesheet"/><link href="../css/dash-visao-limpa.css" rel="stylesheet"/></head>
 <body>
 <div class="posicao-side-bar-e-header">
 <aside class="side-bar">
@@ -50,48 +50,45 @@
 </div>
 </div>
 </header>
-<main class="main dash-metas dash-fit dash-hierarquia"><div class="dash-fit-content">
-<h1>Visão geral do canavial</h1>
-<p>Acompanhe o desempenho do tratamento selecionado.</p>
-<section aria-label="Filtros da dashboard" class="filtros-meta">
+<main class="main dash-metas dash-fit dash-hierarquia dash-clean"><div class="dash-fit-content">
+<div class="overview-heading"><h1>Visão geral</h1><section aria-label="Filtros da dashboard" class="filtros-meta">
 <div><label for="select-canavial">Canavial</label><select disabled="" id="select-canavial"></select></div>
 <div><label for="select-tratamento">Tratamento</label><select disabled="" id="select-tratamento"></select></div>
 <button class="botao-meta" disabled="" id="atualizar" type="button">Atualizar</button>
-</section>
+</section></div>
+
+
 <p aria-live="polite" class="mensagem-meta" id="mensagem-painel" role="status">Carregando canaviais...</p>
 <div hidden="" id="painel-meta">
 <section class="meta-contexto">
 <div><strong id="grupo-nome">—</strong><p id="meta-contexto-texto">—</p></div>
 <div><span class="selo-demo" hidden="" id="badge-demo">Dados de demonstração</span> </div>
 </section>
-<div class="posicao-container-kpi"><div class="container-kpi kpi-altura"><div class="row-kpi"><h4>Altura média atual</h4></div><span id="kpi-altura">—</span><p id="kpi-altura-desc">—</p><small class="kpi-contexto" id="kpi-altura-contexto">—</small></div>
+<div class="posicao-container-kpi"><div class="container-kpi kpi-altura"><div class="row-kpi"><h4>Altura média atual</h4></div><span id="kpi-altura">—</span><small class="kpi-contexto" id="kpi-altura-contexto">—</small></div>
 <div class="container-kpi">
 <div class="row-kpi"><h4>Progresso da meta</h4></div>
 <span id="kpi-progresso">—</span>
 <div aria-label="Progresso da meta" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progresso-trilho" id="progresso-trilho" role="progressbar"><div id="progresso-barra"></div><div aria-hidden="true" id="progresso-esperado"></div></div>
-<p id="kpi-progresso-desc-curto">—</p><small class="kpi-contexto" id="kpi-progresso-contexto">—</small>
+<small class="kpi-contexto" id="kpi-progresso-contexto">—</small>
 </div>
 <div class="container-kpi">
 <div class="row-kpi"><h4>Crescimento diário</h4></div>
-<span id="kpi-ritmo">—</span><p id="kpi-ritmo-desc-curto">—</p><small class="kpi-contexto" id="kpi-ritmo-contexto">—</small>
+<span id="kpi-ritmo">—</span><small class="kpi-contexto" id="kpi-ritmo-contexto">—</small>
 </div>
-
 <div class="container-kpi">
 <div class="row-kpi"><h4>Alertas</h4></div>
-<span id="kpi-alertas">—</span><p id="kpi-alertas-desc">—</p><button class="kpi-contexto kpi-alertas-link" id="kpi-alertas-contexto" type="button">Ver alertas</button>
+<span id="kpi-alertas">—</span><button class="kpi-contexto kpi-alertas-link" id="kpi-alertas-contexto" type="button">Ver alertas</button>
 </div>
 </div>
-
-
-<div class="hierarquia-layout"><section class="hierarquia-graficos"><div aria-label="Gráfico" class="hierarquia-tabs" role="group"><button aria-pressed="true" data-chart="visao-evolucao" type="button">Evolução da meta</button><button aria-pressed="false" data-chart="visao-ritmo" type="button">Ritmo de crescimento</button></div>
-<div class="grafico-meta" id="visao-evolucao"><h3 id="grafico-meta-titulo">Evolução da meta</h3><p id="grafico-meta-subtitulo">Altura medida, planejada e projetada (cm)</p><button class="botao-meta secundario" hidden="" id="alternar-graficos-sensor" type="button">Ver evolução da meta</button><div class="canvas-meta"><canvas aria-label="Evolução da altura do tratamento" id="grafico-meta" role="img"></canvas></div><p id="grafico-meta-msg"></p></div>
-<div class="grafico-meta" hidden="" id="visao-ritmo"><h3 id="grafico-ritmo-titulo">Ritmo de crescimento</h3><p id="grafico-ritmo-subtitulo">Média em cm/dia entre medições disponíveis</p><div class="canvas-meta"><canvas aria-label="Ritmo de crescimento do tratamento" id="grafico-ritmo" role="img"></canvas></div><p id="grafico-ritmo-msg"></p></div>
-</section><aside class="hierarquia-side"><div class="final-actions" style="justify-content:space-between"><h3>Acompanhamento</h3><button class="botao-meta" hidden="" id="editar-meta" type="button">Definir meta</button></div><div class="status-tratamento"><div class="status-label">Status do tratamento</div><strong id="status-principal">—</strong><p id="status-complemento"></p></div><div aria-label="Informações do tratamento" class="hierarquia-tabs side-tabs" role="group"><button aria-pressed="true" data-info="visao-resumo" type="button">Resumo</button><button aria-pressed="false" data-info="visao-detalhes" type="button">Detalhes</button><button aria-pressed="false" data-info="visao-alertas" type="button">Alertas <span id="alerta-contagem"></span></button></div><section class="hierarquia-detalhes" id="visao-resumo"> 
+<div class="hierarquia-layout"><section class="hierarquia-graficos"><div class="overview-chart-head"><div><p class="overview-eyebrow">Desempenho do cultivo</p><h2>Crescimento da cana</h2></div><div aria-label="Gráfico" class="hierarquia-tabs" role="group"><button aria-pressed="true" data-chart="visao-evolucao" type="button">Evolução da meta</button><button aria-pressed="false" data-chart="visao-ritmo" type="button">Ritmo de crescimento</button></div></div>
+<div class="grafico-meta" id="visao-evolucao"><h3 class="overview-sr-only" id="grafico-meta-titulo">Evolução da meta</h3><p id="grafico-meta-subtitulo">Altura medida, planejada e projetada (cm)</p><button class="botao-meta secundario" hidden="" id="alternar-graficos-sensor" type="button">Ver evolução da meta</button><div class="canvas-meta"><canvas aria-label="Evolução da altura do tratamento" id="grafico-meta" role="img"></canvas></div><p id="grafico-meta-msg"></p></div>
+<div class="grafico-meta" hidden="" id="visao-ritmo"><h3 class="overview-sr-only" id="grafico-ritmo-titulo">Ritmo de crescimento</h3><p id="grafico-ritmo-subtitulo">Média em cm/dia entre medições disponíveis</p><div class="canvas-meta"><canvas aria-label="Ritmo de crescimento do tratamento" id="grafico-ritmo" role="img"></canvas></div><p id="grafico-ritmo-msg"></p></div>
+</section><details class="overview-details" id="acompanhamento-expandivel"><summary>Acompanhamento e detalhes do tratamento<span class="details-hint">Metas, indicadores e alertas</span></summary><aside class="hierarquia-side"><div class="final-actions" style="justify-content:space-between"><h3>Acompanhamento</h3><button class="botao-meta" hidden="" id="editar-meta" type="button">Definir meta</button></div><div class="status-tratamento"><div class="status-label">Status do tratamento</div><strong id="status-principal">—</strong><p id="status-complemento"></p></div><div aria-label="Informações do tratamento" class="hierarquia-tabs side-tabs" role="group"><button aria-pressed="true" data-info="visao-resumo" type="button">Resumo</button><button aria-pressed="false" data-info="visao-detalhes" type="button">Detalhes</button><button aria-pressed="false" data-info="visao-alertas" type="button">Alertas <span id="alerta-contagem"></span></button></div><section class="hierarquia-detalhes" id="visao-resumo">
 <div class="resumo-meta-grid" id="resumo-meta-dados"></div>
 <div class="ganho-detalhe">
 <div class="row-kpi"><h4 id="kpi-ganho-titulo">Ganho sobre o controle</h4></div>
 <span id="kpi-ganho">—</span><p id="kpi-ganho-desc">—</p>
-</div></section><section class="hierarquia-detalhes" hidden="" id="visao-detalhes"><h3>Indicadores complementares</h3><div class="resumo-meta-grid" id="resumo-meta-extra"></div><p id="kpi-progresso-desc"></p><p id="kpi-ritmo-desc"></p><p id="contexto-completo"></p><p class="mensagem-meta" id="situacao-meta" role="status"></p><p class="conclusao-dash" id="conclusao-meta" role="status"></p></section><section class="hierarquia-detalhes alertas-card" hidden="" id="visao-alertas"><h3>Alertas do tratamento</h3><div id="alertas-meta"></div></section></aside></div><form class="form-meta" hidden="" id="form-meta">
+</div></section><section class="hierarquia-detalhes" hidden="" id="visao-detalhes"><h3>Indicadores complementares</h3><div class="resumo-meta-grid" id="resumo-meta-extra"></div><p id="kpi-progresso-desc"></p><p id="kpi-ritmo-desc"></p><p id="contexto-completo"></p><p class="mensagem-meta" id="situacao-meta" role="status"></p><p class="conclusao-dash" id="conclusao-meta" role="status"></p><div class="overview-kpi-notes"><h3>Como interpretar os indicadores</h3><div><strong>Altura média</strong><p id="kpi-altura-desc">—</p></div><div><strong>Progresso</strong><p id="kpi-progresso-desc-curto">—</p></div><div><strong>Crescimento</strong><p id="kpi-ritmo-desc-curto">—</p></div><div><strong>Alertas</strong><p id="kpi-alertas-desc">—</p></div></div></section><section class="hierarquia-detalhes alertas-card" hidden="" id="visao-alertas"><h3>Alertas do tratamento</h3><div id="alertas-meta"></div></section></aside></details></div><form class="form-meta" hidden="" id="form-meta">
 <h3>Definir meta do tratamento</h3>
 <p>A altura inicial é calculada automaticamente pelas últimas leituras válidas. Uma nova meta substitui a vigente, preservando o histórico no banco.</p>
 <div class="filtros-meta">
@@ -102,11 +99,11 @@
 </div>
 <p aria-live="polite" id="mensagem-form" role="status"></p>
 </form></div>
-<section id="painel-arduino" class="arduino-independente" aria-label="Monitoramento físico em tempo real">
-<div class="arduino-cabecalho"><div><h3>Monitoramento em tempo real · Arduino HC-SR04</h3><p>Leituras físicas independentes do histórico de demonstração.</p></div><span class="selo-demo" id="arduino-status" role="status">Aguardando sensor</span></div>
-<div class="arduino-indicadores"><span>Altura: <strong id="arduino-altura">—</strong></span><span>Distância: <strong id="arduino-distancia">—</strong></span><span>Referência: <strong id="arduino-ref">—</strong></span><span>Última leitura: <strong id="arduino-hora">—</strong></span></div>
+<section aria-label="Monitoramento físico em tempo real" class="arduino-independente" id="painel-arduino">
+<div class="arduino-cabecalho"><div><p class="overview-eyebrow">Sensor físico · HC-SR04</p><h2>Arduino em tempo real</h2></div><span class="selo-demo" id="arduino-status" role="status">Aguardando sensor</span></div>
+<div class="arduino-indicadores"><span><small>Altura</small><strong id="arduino-altura">—</strong></span><span><small>Distância</small><strong id="arduino-distancia">—</strong></span><span><small>Referência</small><strong id="arduino-ref">—</strong></span><span><small>Última leitura</small><strong id="arduino-hora">—</strong></span></div>
 <div class="arduino-canvas"><canvas aria-label="Até 60 novas alturas físicas da sessão em centímetros" id="arduino-grafico-altura" role="img"></canvas></div>
-<p class="arduino-nota">Consulta a cada 2 segundos. O gráfico começa vazio ao abrir a Visão Geral e mostra até 60 novas leituras desta sessão. Os indicadores mostram a última leitura disponível; confira o status e o horário.</p>
+<p class="arduino-nota">Apenas novas leituras desta sessão · Atualização a cada 2 s.</p>
 </section>
 </div></main>
 </div>

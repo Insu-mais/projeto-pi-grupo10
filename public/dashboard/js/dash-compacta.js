@@ -13,6 +13,8 @@
   function render(){items.forEach((item,i)=>{item.hidden=i<page*perPage||i>=(page+1)*perPage;});label.textContent=`${page+1} / ${pages} · ${items.length} registros`;prev.disabled=page===0;next.disabled=page===pages-1;schedule();}
   prev.onclick=()=>{if(page>0){page--;render();}};next.onclick=()=>{if(page<pages-1){page++;render();}};render();
  };
+ // A Visão Geral limpa usa layout responsivo em escala natural, sem comprimir texto.
+ if(main.classList.contains('dash-clean'))return;
  let pending=false;
  function ajustar(){
   pending=false;

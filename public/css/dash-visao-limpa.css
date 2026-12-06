@@ -1,0 +1,52 @@
+/* Visão Geral: hierarquia enxuta, sem alterar consultas nem regras de negócio. */
+.dash-clean{background:#f3f6f4;padding:18px clamp(14px,2vw,28px) 24px;--clean-line:#dce5df;--clean-muted:#52675a}
+.dash-clean .dash-fit-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;gap:14px;zoom:1!important}
+.dash-clean #painel-meta:not([hidden]),.dash-clean .hierarquia-layout{display:contents}
+.dash-clean .overview-heading,.dash-clean #mensagem-painel,.dash-clean .meta-contexto,.dash-clean .posicao-container-kpi,.dash-clean .overview-details{grid-column:1/-1}
+.dash-clean .overview-heading{order:0;display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.dash-clean .overview-heading h1{font-size:25px;font-weight:750;letter-spacing:-.6px;margin:0;align-self:center}
+.dash-clean .overview-heading .filtros-meta{margin:0;gap:8px;flex:1 1 430px;max-width:690px;justify-content:flex-end}
+.dash-clean .overview-heading .filtros-meta>div{flex:1 1 145px}
+.dash-clean .overview-heading select,.dash-clean .overview-heading .botao-meta{min-height:37px;font-size:13px}
+.dash-clean .overview-heading label{font-size:11px;color:var(--clean-muted);margin:0 0 4px}
+.dash-clean #mensagem-painel{order:1;margin:0}
+.dash-clean .meta-contexto{order:2;padding:0;gap:6px;align-items:center}
+.dash-clean .meta-contexto strong{font-size:14px;font-weight:700}
+.dash-clean .meta-contexto p{font-size:11px;margin:3px 0 0;color:var(--clean-muted)}
+.dash-clean .posicao-container-kpi{order:3;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dash-clean #painel-meta .container-kpi{background:#fff;border:1px solid var(--clean-line);border-radius:12px;min-height:105px;padding:14px;gap:8px;box-shadow:none}
+.dash-clean .row-kpi h4{font-size:12px;font-weight:650;color:var(--clean-muted)}
+.dash-clean .container-kpi>span{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.7px;line-height:1.13;font-weight:750}
+.dash-clean .kpi-contexto{font-size:11px;font-weight:600;padding:0;margin-top:auto;color:var(--clean-muted)}
+.dash-clean .kpi-alertas-link{color:#176945}
+.dash-clean .hierarquia-graficos,.dash-clean #painel-arduino{border:1px solid var(--clean-line);border-radius:14px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;box-shadow:none}
+.dash-clean .hierarquia-graficos{order:4;grid-column:1}
+.dash-clean #painel-arduino{order:5;grid-column:2}
+.dash-clean .overview-chart-head,.dash-clean .arduino-cabecalho{display:flex;flex-direction:column;gap:9px;align-items:flex-start;justify-content:flex-start}
+.dash-clean .overview-chart-head h2,.dash-clean .arduino-cabecalho h2{font-size:17px;line-height:1.25;letter-spacing:-.25px;color:#16271d;margin:0;font-weight:700}
+.dash-clean .overview-eyebrow{font-size:11px;color:var(--clean-muted);margin:0 0 3px!important;font-weight:500}
+.dash-clean .hierarquia-tabs{width:100%;background:#f0f4f1;gap:4px;padding:3px}
+.dash-clean .hierarquia-tabs button{font-size:11px;padding:7px 5px;white-space:normal}
+.dash-clean .hierarquia-graficos .grafico-meta{gap:6px;flex:1;min-height:0}
+.dash-clean .hierarquia-graficos .grafico-meta p{font-size:11px;margin:0;color:var(--clean-muted)}
+.dash-clean .hierarquia-graficos .canvas-meta,.dash-clean .arduino-canvas{height:clamp(205px,30vh,330px);min-height:205px;flex:1;position:relative}
+.dash-clean .arduino-cabecalho{flex-direction:row;justify-content:space-between;align-items:start;flex-wrap:wrap}
+.dash-clean #arduino-status{white-space:normal;font-size:10px;max-width:100%;line-height:1.25}
+.dash-clean .arduino-indicadores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:1px 0 3px}
+.dash-clean .arduino-indicadores>span{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--clean-line);padding:8px 2px 0;min-width:0}
+.dash-clean .arduino-indicadores small{font-size:10px;color:var(--clean-muted);line-height:1.2}
+.dash-clean .arduino-indicadores strong{font-size:clamp(13px,1.4vw,20px);font-weight:700;overflow-wrap:anywhere;line-height:1.2;font-variant-numeric:tabular-nums}
+.dash-clean .arduino-indicadores>span:last-child strong{font-size:13px;color:#374b40}
+.dash-clean .arduino-nota{font-size:11px;line-height:1.4;color:var(--clean-muted);margin:0}
+.dash-clean .overview-details{order:6;background:#fff;border:1px solid var(--clean-line);border-radius:12px;min-width:0;overflow:hidden}
+.dash-clean .overview-details>summary{cursor:pointer;font-size:13px;font-weight:650;padding:14px 16px;color:#176945}
+.dash-clean .details-hint{font-size:11px;font-weight:400;color:var(--clean-muted);margin-left:10px}
+.dash-clean .hierarquia-side{border:0;border-top:1px solid var(--clean-line);border-radius:0;padding:14px 16px;gap:12px;box-shadow:none}
+.dash-clean .hierarquia-side .side-tabs{max-width:480px}
+.dash-clean .hierarquia-side .resumo-meta-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash-clean .overview-kpi-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--clean-line);padding-top:12px}
+.dash-clean .overview-kpi-notes h3{grid-column:1/-1}.dash-clean .overview-kpi-notes strong{font-size:12px}
+.dash-clean .overview-kpi-notes p{margin:4px 0 0;font-size:11px}
+.dash-clean .overview-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1100px){.dash-clean .dash-fit-content{grid-template-columns:minmax(0,1fr)}.dash-clean .hierarquia-graficos,.dash-clean #painel-arduino{grid-column:1/-1}.dash-clean .overview-heading .filtros-meta{max-width:none}.dash-clean .overview-chart-head{flex-direction:row;justify-content:space-between;align-items:center}.dash-clean .overview-chart-head .hierarquia-tabs{width:auto;min-width:240px}}
+@media(max-width:700px){.dash-clean{padding:12px}.dash-clean .dash-fit-content{gap:10px}.dash-clean .posicao-container-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash-clean #painel-meta .container-kpi{padding:10px;min-height:90px}.dash-clean .hierarquia-graficos,.dash-clean #painel-arduino{padding:12px}.dash-clean .overview-chart-head{flex-direction:column;align-items:stretch}.dash-clean .overview-chart-head .hierarquia-tabs{width:100%;min-width:0}.dash-clean .hierarquia-side .resumo-meta-grid,.dash-clean .arduino-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-clean .details-hint{display:block;margin:4px 0 0 14px}.dash-clean .overview-kpi-notes{grid-template-columns:1fr}}
